@@ -1101,3 +1101,15 @@ build/tests/init: investigación con escenario real y sincronización del runtim
 - El usuario aprobó por chat agregar y retirar cotizaciones en ODC rechazadas antes de reenviarlas. Se ajustaron requisitos, diseño, tareas y criterios para borradores y rechazadas propias.
 - La casilla de aprobación en requirements permanece sin marcar: el gate de `AGENTS.md` exige marca humana antes de implementar. No se inició código ni se cambió el estado a in_progress.
 - `init.sh` inicial y de cierre terminaron verdes: builds, 34 pruebas tooling, 954 backend, 707 frontend y lint. Docker Desktop no estaba activo; no se realizaron migraciones ni pruebas PostgreSQL aisladas.
+
+
+---
+
+## 2026-11-13 — Spec del concentrado semanal de compras (#45) — pendiente de aprobación
+
+- El usuario pidió preparar únicamente la especificación del concentrado con decisiones individuales de Administración y Dirección General. Se trabajó en la rama local codex/odc-weekly-purchase-batches-spec, sin publicar ni actualizar el PR #15.
+- Decisiones humanas: Operaciones selecciona sus ODC guardadas listas, incluidas pendientes antiguas, y envía con un botón; DG recibe cuando Administración decide todas; ambos roles deciden por ODC completa. Jueves es día habitual, permitiendo envíos manuales otros días por urgencias o correcciones.
+- Se redactaron requisitos R1–R12, diseño, tareas TDD y trazabilidad. La propuesta incluye snapshots fiscales, rechazo/reenvío por intento sin reabrir revisión antigua, gate de DG en servidor/bandejas/avisos y pago de cada ODC aprobada sin esperar el resto.
+- Exploración de integración en progress/explore_odc-weekly-purchase-batches.md: rutas individuales, CAS/locks, privacidad, feed/cursor de notificaciones y compatibilidad documental. No se modificaron #44 ni código/tests. #45 requiere #44 implementada/verificada antes de comenzar su implementación.
+- Feature #45 queda spec_ready; requirements.md permanece status draft con casilla humana vacía. No se implementó ni se aprobó la propuesta; las filas de trazabilidad están pendientes para el trabajo futuro.
+- Init inicial y final exit0: ambos builds, 34 pruebas tooling, 86 suites/954 backend, 41 archivos/707 frontend (1,695 total) y lint. Se verificaron los 12 R-ids contra tareas/trazabilidad, JSON y preservación de las features #1–#44 y archivos locales pnpm.

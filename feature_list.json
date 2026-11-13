@@ -378,5 +378,18 @@
       "Administración y Dirección General pueden consultar las cotizaciones de las ODC visibles durante su revisión, sin acceder a borradores privados ajenos.",
       "Una migración versionada preserva órdenes y documentos existentes; se verifican permisos, fallos, concurrencia y recuperación con pruebas backend y frontend."
     ]
+  },
+  {
+    "id": 45,
+    "name": "odc-weekly-purchase-batches",
+    "status": "spec_ready",
+    "priority": "P1",
+    "description": "Concentrado de compras de los jueves con envío manual de Operaciones y decisiones individuales de Administración y Dirección General.",
+    "acceptance_criteria": [
+      "Operaciones selecciona sus ODC guardadas listas, incluidas pendientes anteriores, y envía el concentrado con una sola acción manual.",
+      "Administración aprueba o rechaza cada ODC; Dirección General recibe el conjunto aprobado cuando termina la revisión de todas las compras por Administración.",
+      "Dirección General aprueba o rechaza compras individualmente; los rechazos conservan motivos y trazabilidad y permiten corrección y reenvío sin alterar el concentrado previo.",
+      "La propuesta preserva instantáneas de partidas e importes fiscales, permisos, transacciones, idempotencia, compatibilidad con flujos existentes y migraciones verificables."
+    ]
   }
 ]
