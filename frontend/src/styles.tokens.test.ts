@@ -731,10 +731,12 @@ describe('redesign-theme-tokens R3: roles nuevos sin segunda fuente de verdad', 
 
 describe('redesign-theme-tokens R4: modo oscuro definido por invariantes', () => {
   const ascending = (chain: ReadonlyArray<string>) =>
-    chain.slice(1).every(
-      (token, index) =>
-        lightness(dark[token]) > lightness(dark[chain[index]]),
-    )
+    chain
+      .slice(1)
+      .every(
+        (token, index) =>
+          lightness(dark[token]) > lightness(dark[chain[index]]),
+      )
 
   it('.dark escalona las superficies por lightness creciente', () => {
     expect(
@@ -832,9 +834,7 @@ describe('redesign-theme-tokens R5: contraste de los pares nuevos en ambos temas
       TEXT_PAIRS.map(([fg, bg]) => [themeName, fg, bg] as const),
     ),
   )('%s %s sobre %s alcanza 4.5:1', (themeName, foreground, background) => {
-    expect(ratio(themeName, foreground, background)).toBeGreaterThanOrEqual(
-      4.5,
-    )
+    expect(ratio(themeName, foreground, background)).toBeGreaterThanOrEqual(4.5)
   })
 
   it.each(
@@ -887,8 +887,9 @@ describe('redesign-theme-tokens R8: color-scheme y contraste reforzado', () => {
     const start = css.indexOf(`${selector} {`, media)
     const close = css.indexOf('}', start)
     const out: Record<string, string> = {}
-    for (const chunk of plain(css.slice(css.indexOf('{', start) + 1, close))
-      .split(';')) {
+    for (const chunk of plain(
+      css.slice(css.indexOf('{', start) + 1, close),
+    ).split(';')) {
       const match = /^\s*(--[\w-]+)\s*:\s*(.+)$/s.exec(chunk)
       if (match) out[match[1]] = match[2].trim()
     }
@@ -996,4 +997,78 @@ describe('redesign-theme-tokens R11: escala tipográfica e Inter', () => {
   it('styles.css no declara un alias de cifras tabulares', () => {
     expect(css).not.toMatch(/tabular|font-variant-numeric/)
   })
+})
+
+describe('redesign-theme-tokens R12: fuente única documentada y enmiendas registradas', () => {
+  const master = () =>
+    readFileSync(`${repoRoot}design-system/odc/MASTER.md`, 'utf8').toUpperCase()
+
+  // Columna "Claro" de la tabla normativa y tabla de pares de estado.
+  const LIGHT_HEX = [
+    '#E6E6E4',
+    '#F6F6F5',
+    '#141414',
+    '#FFFFFF',
+    '#6B6B69',
+    '#E9E9E6',
+    '#1A6638',
+    '#AE231B',
+    '#ECECE9',
+    '#8A8A87',
+    '#1A1A1A',
+    '#A9A9A6',
+    '#242424',
+    '#333332',
+    '#5BD48A',
+    '#FF8A80',
+  ]
+  const STATUS_HEX = [
+    '#4A4A48',
+    '#EFEFED',
+    '#844600',
+    '#FFF0D9',
+    '#2445A3',
+    '#E5ECFF',
+    '#4A35AE',
+    '#ECE8FF',
+    '#13586E',
+    '#E0F2F6',
+    '#933608',
+    '#FCE9DA',
+    '#1A6638',
+    '#E1F3E6',
+    '#AE231B',
+    '#FDE6E3',
+  ]
+
+  it.each([...new Set([...LIGHT_HEX, ...STATUS_HEX])])(
+    'MASTER.md documenta %s',
+    (hex) => {
+      expect(master()).toContain(hex)
+    },
+  )
+
+  it.each([
+    '--RADIUS-CONTAINER',
+    '--RADIUS-TILE',
+    'SHADOW-BLOCK',
+    'SHADOW-MARK',
+  ])('MASTER.md lista el token del rediseño %s', (token) => {
+    expect(master()).toContain(token)
+  })
+
+  it.each(['ui-design-tokens', 'ui-dark-mode-chroma'])(
+    'la tabla de enmiendas de %s nombra a redesign-theme-tokens',
+    (feature) => {
+      const spec = readFileSync(
+        `${repoRoot}specs/${feature}/requirements.md`,
+        'utf8',
+      )
+      const marker = '## Enmiendas posteriores a la aprobación'
+      expect(spec).toContain(marker)
+      expect(spec.slice(spec.indexOf(marker))).toContain(
+        'redesign-theme-tokens',
+      )
+    },
+  )
 })
