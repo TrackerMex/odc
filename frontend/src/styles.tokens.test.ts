@@ -864,3 +864,53 @@ describe('redesign-theme-tokens R7: regla monocroma s <= 0.02 en neutros', () =>
     },
   )
 })
+
+describe('redesign-theme-tokens R8: color-scheme y contraste reforzado', () => {
+  const plain = (body: string) => body.replace(/\/\*[\s\S]*?\*\//g, '')
+
+  it.each([
+    [':root', 'light'],
+    ['.dark', 'dark'],
+  ] as const)('%s declara color-scheme: %s', (selector, scheme) => {
+    expect(plain(ruleBody(selector))).toMatch(
+      new RegExp(`(^|;)\s*color-scheme:\s*${scheme}\s*(;|$)`),
+    )
+  })
+
+  const MEDIA = '@media (prefers-contrast: more) {'
+
+  // Lee el bloque por separado: ruleBody() solo ve la primera aparición de
+  // cada selector, que tiene que seguir siendo el bloque principal.
+  function contrastMoreDeclarations(selector: string) {
+    const media = css.indexOf(MEDIA)
+    if (media === -1) throw new Error(`bloque no encontrado: ${MEDIA}`)
+    const start = css.indexOf(`${selector} {`, media)
+    const close = css.indexOf('}', start)
+    const out: Record<string, string> = {}
+    for (const chunk of plain(css.slice(css.indexOf('{', start) + 1, close))
+      .split(';')) {
+      const match = /^\s*(--[\w-]+)\s*:\s*(.+)$/s.exec(chunk)
+      if (match) out[match[1]] = match[2].trim()
+    }
+    return out
+  }
+
+  it('el bloque prefers-contrast va después de los bloques principales', () => {
+    const media = css.indexOf(MEDIA)
+    expect(media).toBeGreaterThan(css.indexOf(':root {'))
+    expect(media).toBeGreaterThan(css.indexOf('.dark {'))
+  })
+
+  it.each([
+    [':root', root],
+    ['.dark', dark],
+  ] as const)(
+    'bajo prefers-contrast: more, %s lleva los separadores al valor de su --input',
+    (selector, tokens) => {
+      expect(contrastMoreDeclarations(selector)).toEqual({
+        '--border': tokens['--input'],
+        '--sidebar-border': tokens['--input'],
+      })
+    },
+  )
+})
