@@ -13,114 +13,137 @@
   --space-xl: 1rem;
   --space-2xl: 1.5rem;
   --space-3xl: 2rem;
-  --background: oklch(0.9842 0.0034 247.86);
-  --foreground: oklch(0.2077 0.0398 265.75);
+  /* Monocromo cálido del rediseño 2026 (redesign-theme-tokens, MASTER §1):
+     neutros con hue ≈106.5 y s = C/L <= 0.02; el color queda para estados y
+     señales. --canvas es el lienzo detrás del contenedor de la app. */
+  --canvas: oklch(0.9244 0.0027 106.45);
+  --background: oklch(0.9729 0.0013 106.42);
+  --foreground: oklch(0.1913 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2077 0.0398 265.75);
+  --card-foreground: oklch(0.1913 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2077 0.0398 265.75);
-  --primary: oklch(0.3462 0.0736 256.04);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.9632 0.0034 247.86);
-  --secondary-foreground: oklch(0.2077 0.0398 265.75);
-  --muted: oklch(0.9632 0.0034 247.86);
-  --muted-foreground: oklch(0.5544 0.0407 257.42);
-  --accent: oklch(0.9632 0.0034 247.86);
-  --accent-foreground: oklch(0.2077 0.0398 265.75);
+  --popover-foreground: oklch(0.1913 0 0);
+  --primary: oklch(0.1913 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.9729 0.0013 106.42);
+  --secondary-foreground: oklch(0.1913 0 0);
+  --muted: oklch(0.9729 0.0013 106.42);
+  --muted-foreground: oklch(0.5272 0.0031 106.50);
+  --accent: oklch(0.9332 0.0040 106.48);
+  --accent-foreground: oklch(0.1913 0 0);
   /* Mismo verde que --status-done: confirmar y el estado al que lleva
-     comparten color (enmienda firmada 2026-08-10, MASTER §1). */
-  --accent-action: oklch(0.5081 0.1049 165.61);
-  --accent-action-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.5771 0.2152 27.33);
-  --border: oklch(0.9268 0.0063 255.48);
-  --input: oklch(0.9268 0.0063 255.48);
-  --ring: oklch(0.3462 0.0736 256.04);
-  --status-draft: oklch(0.4455 0.0374 257.28);
-  --status-draft-surface: oklch(0.9700 0.0060 257.28);
-  --status-pending: oklch(0.5553 0.1455 49.00);
-  --status-pending-surface: oklch(0.9780 0.0110 49.00);
-  --status-budget: oklch(0.5000 0.1193 242.75);
-  --status-budget-surface: oklch(0.9740 0.0130 242.75);
-  --status-approved: oklch(0.5461 0.2152 262.88);
-  --status-approved-surface: oklch(0.9740 0.0110 262.88);
-  --status-paid: oklch(0.4907 0.2412 292.58);
-  --status-paid-surface: oklch(0.9740 0.0120 292.58);
-  --status-evidence: oklch(0.5198 0.0936 223.13);
-  --status-evidence-surface: oklch(0.9740 0.0110 223.13);
-  --status-done: oklch(0.5081 0.1049 165.61);
-  --status-done-surface: oklch(0.9740 0.0120 165.61);
-  --status-rejected: oklch(0.5771 0.2152 27.33);
-  --status-rejected-surface: oklch(0.9850 0.0060 27.33);
+     comparten color (MASTER §1, decisión D3 de redesign-theme-tokens). */
+  --accent-action: oklch(0.4526 0.1042 152.37);
+  --accent-action-foreground: oklch(1 0 0);
+  --destructive: oklch(0.4894 0.1760 28.84);
+  --border: oklch(0.9422 0.0040 106.48);
+  /* Límite de controles: >= 3:1 sobre toda superficie donde se apoya un
+     control (WCAG 1.4.11, decisión D6). */
+  --input: oklch(0.6325 0.0044 106.53);
+  --ring: oklch(0.1913 0 0);
+  --status-draft: oklch(0.4084 0.0033 106.54);
+  --status-draft-surface: oklch(0.9516 0.0027 106.45);
+  --status-pending: oklch(0.4611 0.1096 58.64);
+  --status-pending-surface: oklch(0.9610 0.0343 78.68);
+  --status-budget: oklch(0.4259 0.1570 265.42);
+  --status-budget-surface: oklch(0.9435 0.0267 269.67);
+  --status-approved: oklch(0.4315 0.1822 283.64);
+  --status-approved-surface: oklch(0.9410 0.0310 293.78);
+  --status-paid: oklch(0.4300 0.0739 224.58);
+  --status-paid-surface: oklch(0.9490 0.0198 212.54);
+  --status-evidence: oklch(0.4599 0.1354 41.34);
+  --status-evidence-surface: oklch(0.9452 0.0288 60.77);
+  --status-done: oklch(0.4526 0.1042 152.37);
+  --status-done-surface: oklch(0.9472 0.0257 154.47);
+  --status-rejected: oklch(0.4894 0.1760 28.84);
+  --status-rejected-surface: oklch(0.9427 0.0256 26.53);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.9842 0.0034 247.86);
-  --sidebar-foreground: oklch(0.2077 0.0398 265.75);
-  --sidebar-primary: oklch(0.3462 0.0736 256.04);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.9632 0.0034 247.86);
-  --sidebar-accent-foreground: oklch(0.2077 0.0398 265.75);
-  --sidebar-border: oklch(0.9268 0.0063 255.48);
-  --sidebar-ring: oklch(0.3462 0.0736 256.04);
+  --sidebar: oklch(0.9729 0.0013 106.42);
+  --sidebar-foreground: oklch(0.1913 0 0);
+  --sidebar-primary: oklch(0.1913 0 0);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.9332 0.0040 106.48);
+  --sidebar-accent-foreground: oklch(0.1913 0 0);
+  --sidebar-border: oklch(0.9422 0.0040 106.48);
+  --sidebar-ring: oklch(0.1913 0 0);
+  /* Superficie inversa: bloques casi negros de KPIs, stepper y resumen de
+     compra, con tiles y deltas propios. Sin uso todavía (features 47-49). */
+  --inverse: oklch(0.2178 0 0);
+  --inverse-foreground: oklch(1 0 0);
+  --inverse-muted-foreground: oklch(0.7339 0.0043 106.50);
+  --inverse-tile: oklch(0.2603 0 0);
+  --inverse-border: oklch(0.3207 0.0017 106.50);
+  --inverse-positive: oklch(0.7823 0.1524 153.91);
+  --inverse-negative: oklch(0.7594 0.1435 26.08);
 }
 
-/* Inverted Ledger Rule: mismos roles semánticos que :root, nunca roles nuevos. */
+/* Inverted Ledger Rule: mismos roles semánticos que :root, nunca roles nuevos.
+   Neutros por lightness creciente: canvas < background < card < secondary <
+   accent < border < input; la superficie inversa se eleva sobre la tarjeta.
+   La tinta (--foreground) es también --primary y --ring. */
 .dark {
-  --background: oklch(0.1822 0.0362 265.75);
-  --foreground: oklch(0.9842 0.0034 247.86);
-  --card: oklch(0.2274 0.0338 264.66);
-  --card-foreground: oklch(0.9842 0.0034 247.86);
-  --popover: oklch(0.2274 0.0338 264.66);
-  --popover-foreground: oklch(0.9842 0.0034 247.86);
-  /* Saturación s = C/L = 0.2059, el 97% del navy de :root. El chroma anterior
-     (0.0692) igualaba al del navy claro, pero a esta lightness se percibe como
-     la mitad de color: defecto D-V1. --ring y los dos alias del sidebar
-     comparten este valor por invariante (feature 24, R2-R4). */
-  --primary: oklch(0.6800 0.1400 254.62);
-  --primary-foreground: oklch(0.1822 0.0362 265.75);
-  --secondary: oklch(0.2795 0.0368 260.03);
-  --secondary-foreground: oklch(0.9842 0.0034 247.86);
-  --muted: oklch(0.2795 0.0368 260.03);
-  --muted-foreground: oklch(0.7118 0.0329 256.79);
-  --accent: oklch(0.2795 0.0368 260.03);
-  --accent-foreground: oklch(0.9842 0.0034 247.86);
-  --accent-action: oklch(0.7227 0.1394 165.61);
-  --accent-action-foreground: oklch(0.1822 0.0362 265.75);
-  --destructive: oklch(0.7049 0.1867 22.22);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.6800 0.1400 254.62);
-  --status-draft: oklch(0.8200 0.0220 257.28);
-  --status-draft-surface: oklch(0.2900 0.0120 257.28);
-  --status-pending: oklch(0.8200 0.0870 49.00);
-  --status-pending-surface: oklch(0.2900 0.0470 49.00);
-  --status-budget: oklch(0.8200 0.0720 242.75);
-  --status-budget-surface: oklch(0.2900 0.0380 242.75);
-  --status-approved: oklch(0.8200 0.0850 262.88);
-  --status-approved-surface: oklch(0.2900 0.0550 262.88);
-  --status-paid: oklch(0.8200 0.0930 292.58);
-  --status-paid-surface: oklch(0.2900 0.0550 292.58);
-  --status-evidence: oklch(0.8200 0.0560 223.13);
-  --status-evidence-surface: oklch(0.2900 0.0300 223.13);
-  --status-done: oklch(0.8200 0.0630 165.61);
-  --status-done-surface: oklch(0.2900 0.0340 165.61);
-  --status-rejected: oklch(0.8200 0.0950 27.33);
-  --status-rejected-surface: oklch(0.2900 0.0550 27.33);
+  --canvas: oklch(0.1496 0 0);
+  --background: oklch(0.1818 0.0020 106.60);
+  --foreground: oklch(0.9606 0.0027 106.45);
+  --card: oklch(0.2261 0.0019 106.55);
+  --card-foreground: oklch(0.9606 0.0027 106.45);
+  --popover: oklch(0.2261 0.0019 106.55);
+  --popover-foreground: oklch(0.9606 0.0027 106.45);
+  --primary: oklch(0.9606 0.0027 106.45);
+  --primary-foreground: oklch(0.1913 0 0);
+  --secondary: oklch(0.2599 0.0018 106.53);
+  --secondary-foreground: oklch(0.9606 0.0027 106.45);
+  --muted: oklch(0.2599 0.0018 106.53);
+  --muted-foreground: oklch(0.7146 0.0043 106.51);
+  --accent: oklch(0.2887 0.0018 106.51);
+  --accent-foreground: oklch(0.9606 0.0027 106.45);
+  --accent-action: oklch(0.7800 0.1600 152.37);
+  --accent-action-foreground: oklch(0.1913 0 0);
+  --destructive: oklch(0.7594 0.1435 26.08);
+  --border: oklch(0.3008 0.0018 106.51);
+  --input: oklch(0.5652 0.0030 106.50);
+  --ring: oklch(0.9606 0.0027 106.45);
+  /* Estados: texto a L 0.82 y superficie a L 0.29, con el hue del texto claro. */
+  --status-draft: oklch(0.8200 0.0040 106.54);
+  --status-draft-surface: oklch(0.2900 0.0040 106.54);
+  --status-pending: oklch(0.8200 0.1100 58.64);
+  --status-pending-surface: oklch(0.2900 0.0500 58.64);
+  --status-budget: oklch(0.8200 0.0890 265.42);
+  --status-budget-surface: oklch(0.2900 0.0500 265.42);
+  --status-approved: oklch(0.8200 0.0930 283.64);
+  --status-approved-surface: oklch(0.2900 0.0500 283.64);
+  --status-paid: oklch(0.8200 0.0740 224.58);
+  --status-paid-surface: oklch(0.2900 0.0500 224.58);
+  --status-evidence: oklch(0.8200 0.1050 41.34);
+  --status-evidence-surface: oklch(0.2900 0.0500 41.34);
+  --status-done: oklch(0.8200 0.1040 152.37);
+  --status-done-surface: oklch(0.2900 0.0500 152.37);
+  --status-rejected: oklch(0.8200 0.1010 28.84);
+  --status-rejected-surface: oklch(0.2900 0.0500 28.84);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.2274 0.0338 264.66);
-  --sidebar-foreground: oklch(0.9842 0.0034 247.86);
-  --sidebar-primary: oklch(0.6800 0.1400 254.62);
-  --sidebar-primary-foreground: oklch(0.1822 0.0362 265.75);
-  --sidebar-accent: oklch(0.2795 0.0368 260.03);
-  --sidebar-accent-foreground: oklch(0.9842 0.0034 247.86);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.6800 0.1400 254.62);
+  --sidebar: oklch(0.1818 0.0020 106.60);
+  --sidebar-foreground: oklch(0.9606 0.0027 106.45);
+  --sidebar-primary: oklch(0.9606 0.0027 106.45);
+  --sidebar-primary-foreground: oklch(0.1913 0 0);
+  --sidebar-accent: oklch(0.2887 0.0018 106.51);
+  --sidebar-accent-foreground: oklch(0.9606 0.0027 106.45);
+  --sidebar-border: oklch(0.3008 0.0018 106.51);
+  --sidebar-ring: oklch(0.9606 0.0027 106.45);
+  --inverse: oklch(0.2682 0.0018 106.52);
+  --inverse-foreground: oklch(0.9606 0.0027 106.45);
+  --inverse-muted-foreground: oklch(0.7339 0.0043 106.50);
+  --inverse-tile: oklch(0.3085 0.0035 106.60);
+  --inverse-border: oklch(0.3593 0.0034 106.57);
+  --inverse-positive: oklch(0.7823 0.1524 153.91);
+  --inverse-negative: oklch(0.7594 0.1435 26.08);
 }
 
 @theme inline {
@@ -131,6 +154,7 @@
   --radius-xl: calc(var(--radius) + 4px);
   --radius-card: 0.625rem;
   --radius-badge: 0.25rem;
+  --color-canvas: var(--canvas);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -180,6 +204,13 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-inverse-muted-foreground: var(--inverse-muted-foreground);
+  --color-inverse-tile: var(--inverse-tile);
+  --color-inverse-border: var(--inverse-border);
+  --color-inverse-positive: var(--inverse-positive);
+  --color-inverse-negative: var(--inverse-negative);
 }
 
 @layer base {
