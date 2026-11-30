@@ -317,7 +317,7 @@
   {
     "id": 46,
     "name": "redesign-theme-tokens",
-    "status": "spec_ready",
+    "status": "in_progress",
     "priority": "P2",
     "depends_on": [
       23,

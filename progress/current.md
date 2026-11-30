@@ -16,12 +16,14 @@ plan:
   - Instalar skill modern-web-guidance (.claude/skills/) y registrarla en AGENTS.md §2
   - Registrar el rediseño como 4 features separadas (46–49) en feature_list.json
   - spec_author escribe specs/redesign-theme-tokens/ usando modern-web-guidance
-  - PARAR hasta aprobación humana de la spec
-estado: pending → spec en curso
+  - PARAR hasta aprobación humana de la spec (aprobada 2026-11-30)
+  - implementer: TDD R1..R14 en frontend/src/styles.css + styles.tokens.test.ts + docs (R12)
+  - reviewer: valida contra CHECKPOINTS C2..C6
+estado: in_progress (spec aprobada por humano 2026-11-30)
 bloqueos: init.sh VERDE tras mover overrides a pnpm-workspace.yaml (ver progress/impl_pnpm12-overrides.md).
   Decidido A+B: pnpm-workspace.yaml versionados + --frozen-lockfile; init.sh re-verificado VERDE.
-  Pendiente aprobación humana de specs/redesign-theme-tokens/requirements.md.
-spec_author: done → specs/redesign-theme-tokens/ (spec_ready, esperando aprobación humana + P1–P8)
+spec_author: done → specs/redesign-theme-tokens/ (aprobada)
+implementer: en curso
 ```
 
 ---
