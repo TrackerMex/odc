@@ -873,7 +873,7 @@ describe('redesign-theme-tokens R8: color-scheme y contraste reforzado', () => {
     ['.dark', 'dark'],
   ] as const)('%s declara color-scheme: %s', (selector, scheme) => {
     expect(plain(ruleBody(selector))).toMatch(
-      new RegExp(`(^|;)\s*color-scheme:\s*${scheme}\s*(;|$)`),
+      new RegExp(String.raw`(^|;)\s*color-scheme:\s*${scheme}\s*(;|$)`),
     )
   })
 
