@@ -313,5 +313,70 @@
       "Cubrir cuentas existentes/inexistentes sin revelar existencia, claves acotadas y concurrencia.",
       "Protección requerida antes de exposición; infraestructura externa no inspeccionada, validación de proxy real a cargo del operador; cierre técnico con delegación expresa (2026-10-05), prueba humana NOT RUN."
     ]
+  },
+  {
+    "id": 46,
+    "name": "redesign-theme-tokens",
+    "status": "spec_ready",
+    "priority": "P2",
+    "depends_on": [
+      23,
+      24
+    ],
+    "description": "Adoptar la paleta monocroma del rediseño 2026 en los tokens del tema (claro y oscuro), incluidos los colores de estado de ODC. Referencia visual: docs/design/redesign-2026.md y lienzo https://claude.ai/artifact/2ooXrLGKuLQLmayMwhpmtC. Guías: .claude/skills/modern-web-guidance/.",
+    "acceptance_criteria": [
+      "Los tokens semánticos existentes (fondo, superficie, borde, tinta, atenuado, primario, sidebar, status-*) toman los valores del rediseño sin crear una segunda fuente de verdad.",
+      "Se define el equivalente en modo oscuro y los pares de estado cumplen contraste 4.5:1 en ambos modos.",
+      "Radios, sombras y tipografía (Inter, cifras tabulares) se expresan como tokens reutilizables.",
+      "Sin cambios de lógica, rutas ni contratos; pruebas y build existentes siguen verdes."
+    ]
+  },
+  {
+    "id": 47,
+    "name": "redesign-layout-shell",
+    "status": "pending",
+    "priority": "P2",
+    "depends_on": [
+      46
+    ],
+    "description": "Rediseñar el shell autenticado: sidebar y barra superior según el rediseño 2026. Referencia visual: docs/design/redesign-2026.md y lienzo https://claude.ai/artifact/2ooXrLGKuLQLmayMwhpmtC. Guías: .claude/skills/modern-web-guidance/.",
+    "acceptance_criteria": [
+      "Sidebar con marca ODC, navegación por rol sin cambios de permisos, ítem activo con aria-current y contador de tareas.",
+      "Barra superior con acción Nueva orden solo para Operaciones, usuario con rol y controles accesibles por teclado.",
+      "En ancho de teléfono el sidebar es colapsable y no hay scroll horizontal de página.",
+      "Las rutas y pruebas existentes del layout siguen verdes."
+    ]
+  },
+  {
+    "id": 48,
+    "name": "redesign-executive-dashboard",
+    "status": "pending",
+    "priority": "P2",
+    "depends_on": [
+      47
+    ],
+    "description": "Rediseñar el Resumen ejecutivo con el bloque oscuro de KPIs, distribución por estado, tendencia de 12 meses, actividad, tareas prioritarias y proveedores. Referencia visual: docs/design/redesign-2026.md y lienzo https://claude.ai/artifact/2ooXrLGKuLQLmayMwhpmtC. Guías: .claude/skills/modern-web-guidance/.",
+    "acceptance_criteria": [
+      "Usa solo datos ya expuestos por ExecutiveDashboardResponse; no cambia la API ni la visibilidad por rol.",
+      "Las gráficas tienen alternativa textual y los colores de estado salen de los tokens.",
+      "Estados vacío, carga y error conservan su comportamiento actual.",
+      "Funciona en ancho de teléfono; pruebas existentes del dashboard siguen verdes."
+    ]
+  },
+  {
+    "id": 49,
+    "name": "redesign-tasks-and-detail",
+    "status": "pending",
+    "priority": "P2",
+    "depends_on": [
+      47
+    ],
+    "description": "Rediseñar Mis tareas (resumen, filtros por grupo de estado, tabla con acción siguiente) y el Detalle de ODC (stepper de estados, partidas con IVA, pago, documentos, historial). Referencia visual: docs/design/redesign-2026.md y lienzo https://claude.ai/artifact/2ooXrLGKuLQLmayMwhpmtC. Guías: .claude/skills/modern-web-guidance/.",
+    "acceptance_criteria": [
+      "Las acciones siguientes, permisos y flujos de estado no cambian; solo su presentación.",
+      "Filtros y stepper son accesibles (roles, foco visible, estado actual anunciado).",
+      "Tablas con encabezados con scope y scroll horizontal propio en teléfono.",
+      "Pruebas existentes de tareas y detalle siguen verdes."
+    ]
   }
 ]
