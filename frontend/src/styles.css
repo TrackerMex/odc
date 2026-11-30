@@ -5,6 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  /* Controles nativos y barras de scroll siguen al tema aunque falte el
+     estilo inline de themeInitScript. */
+  color-scheme: light;
   --radius: 0.375rem;
   --space-xs: 0.125rem;
   --space-sm: 0.25rem;
@@ -86,6 +89,7 @@
    accent < border < input; la superficie inversa se eleva sobre la tarjeta.
    La tinta (--foreground) es también --primary y --ring. */
 .dark {
+  color-scheme: dark;
   --canvas: oklch(0.1496 0 0);
   --background: oklch(0.1818 0.0020 106.60);
   --foreground: oklch(0.9606 0.0027 106.45);
@@ -144,6 +148,22 @@
   --inverse-border: oklch(0.3593 0.0034 106.57);
   --inverse-positive: oklch(0.7823 0.1524 153.91);
   --inverse-negative: oklch(0.7594 0.1435 26.08);
+}
+
+/* Mejora, no arreglo: --input ya alcanza 3:1 siempre (decisión D6). Cuando el
+   usuario pide más contraste, los separadores decorativos suben al mismo
+   valor. Va después de los bloques principales: ganan por orden de fuente y
+   :root y .dark siguen siendo la primera aparición de su selector. */
+@media (prefers-contrast: more) {
+  :root {
+    --border: oklch(0.6325 0.0044 106.53);
+    --sidebar-border: oklch(0.6325 0.0044 106.53);
+  }
+
+  .dark {
+    --border: oklch(0.5652 0.0030 106.50);
+    --sidebar-border: oklch(0.5652 0.0030 106.50);
+  }
 }
 
 @theme inline {
