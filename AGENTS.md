@@ -47,6 +47,8 @@ duplica.
 | `.claude/agents/` | Definiciones de subagentes (leader, spec_author, explorer, implementer, reviewer) | Si orquestas trabajo |
 | `.claude/skills/nestjs-best-practices/` | Skill externa (Kadajett/agent-nestjs-skills): 40 reglas NestJS (arch, DI, error handling, security, perf, testing, db, api, micro, devops) | Referencia de buenas prácticas al escribir specs/código backend — **excepto** `rules/security-auth-jwt.md`: propone Passport + Bearer + refresh tokens, contradice la decisión ya tomada (JWT en cookie httpOnly, sin Passport, sin refresh — ver tabla de decisiones en `plans/001-odc-purchase-system.md` y `specs/auth-users/`). Ignorar esa regla puntual. |
 | `init.config.sh` | Comandos de build/test/lint específicos de este proyecto | Antes de correr `init.sh` por primera vez |
+| `.claude/skills/modern-web-guidance/` | Skill externa (GoogleChrome/modern-web-guidance, Apache-2.0): ~200 guías de HTML/CSS/JS moderno (accesibilidad, CSS, formularios, componentes UI, rendimiento, seguridad) en `guides/<categoría>/<guía>.md` | **Obligatoria** al escribir specs, implementar o revisar cualquier feature de frontend (UI, CSS, JS de cliente). Busca primero en las guías locales (`Grep` sobre `guides/`) y cita en la spec/impl las guías aplicadas. El CLI `npx modern-web-guidance@latest` es opcional y descarga código remoto: no lo ejecutes sin aprobación humana. No aplica a backend. |
+| `docs/design/redesign-2026.md` | Referencia del rediseño visual (tokens, patrones, mockups HTML) | Antes de especificar o implementar features `redesign-*` |
 | ver `docs/architecture.md` | Dónde vive el código de la aplicación y cómo se organiza | Para implementar |
 
 ---
