@@ -2,34 +2,60 @@
 name: ODC
 description: Sistema interno de órdenes de compra con trazabilidad auditable.
 colors:
-  background: "oklch(0.9842 0.0034 247.86)"
-  foreground: "oklch(0.2077 0.0398 265.75)"
-  primary: "oklch(0.3462 0.0736 256.04)"
-  primary-foreground: "oklch(0.985 0 0)"
-  secondary: "oklch(0.9632 0.0034 247.86)"
-  muted: "oklch(0.9632 0.0034 247.86)"
-  muted-foreground: "oklch(0.5544 0.0407 257.42)"
-  border: "oklch(0.9268 0.0063 255.48)"
-  input: "oklch(0.9268 0.0063 255.48)"
-  ring: "oklch(0.3462 0.0736 256.04)"
-  destructive: "oklch(0.5771 0.2152 27.33)"
-  sidebar: "oklch(1 0 0)"
+  canvas: "oklch(0.9244 0.0027 106.45)"
+  background: "oklch(0.9729 0.0013 106.42)"
+  foreground: "oklch(0.1913 0 0)"
+  card: "oklch(1 0 0)"
+  primary: "oklch(0.1913 0 0)"
+  primary-foreground: "oklch(1 0 0)"
+  secondary: "oklch(0.9729 0.0013 106.42)"
+  muted: "oklch(0.9729 0.0013 106.42)"
+  muted-foreground: "oklch(0.5272 0.0031 106.50)"
+  accent: "oklch(0.9332 0.0040 106.48)"
+  accent-action: "oklch(0.4526 0.1042 152.37)"
+  border: "oklch(0.9422 0.0040 106.48)"
+  input: "oklch(0.6325 0.0044 106.53)"
+  ring: "oklch(0.1913 0 0)"
+  destructive: "oklch(0.4894 0.1760 28.84)"
+  sidebar: "oklch(0.9729 0.0013 106.42)"
+  inverse: "oklch(0.2178 0 0)"
+  inverse-foreground: "oklch(1 0 0)"
+  inverse-positive: "oklch(0.7823 0.1524 153.91)"
+  inverse-negative: "oklch(0.7594 0.1435 26.08)"
 typography:
+  kpi:
+    fontFamily: "'Inter Variable', ui-sans-serif, system-ui, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 600
+    lineHeight: 1.1
+    letterSpacing: "-0.02em"
   display:
     fontFamily: "'Inter Variable', ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.875rem"
+    fontSize: "1.75rem"
     fontWeight: 600
-    lineHeight: 1.2
+    lineHeight: 1.15
     letterSpacing: "-0.02em"
+  title:
+    fontFamily: "'Inter Variable', ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 600
+    lineHeight: 1.35
+    letterSpacing: "-0.01em"
   body:
     fontFamily: "'Inter Variable', ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
-  label:
+  meta:
     fontFamily: "'Inter Variable', ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.75rem"
-    fontWeight: 600
+    fontWeight: 400
+    lineHeight: 1.4
+  label:
+    fontFamily: "'Inter Variable', ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.6875rem"
+    fontWeight: 500
+    lineHeight: 1.3
     letterSpacing: "0.06em"
 rounded:
   base: "0.375rem"
@@ -88,49 +114,54 @@ components:
 
 **Creative North Star: "Panel ejecutivo sobrio"**
 
-ODC presenta el ciclo de compras como una superficie de trabajo serena y verificable. La interfaz prioriza estados, importes, evidencia y decisiones sin la teatralidad de un tablero de consumo: navy institucional, neutros fríos y espacios cortos mantienen el foco en la operación.
+ODC presenta el ciclo de compras como una superficie de trabajo serena y verificable. La interfaz prioriza estados, importes, evidencia y decisiones sin la teatralidad de un tablero de consumo: tinta casi negra, neutros cálidos y espacios cortos mantienen el foco en la operación; el color solo aparece cuando significa algo.
 
 La profundidad es contenida, pero tangible. Las tarjetas, diálogos y contenedores se separan con capas suavemente elevadas, anillos finos y sombras discretas; los controles responden con cambios de tono, anillo de foco y desplazamiento mínimo. El resultado debe sentirse táctil y confiable, no ornamental.
 
 **Key Characteristics:**
 
-- Navy institucional sobre neutros fríos, con hues reservados a estado y riesgo.
+- Tinta sobre neutros cálidos (monocromo), con hues reservados a estado y señales.
 - Densidad compacta para revisar y ejecutar tareas administrativas rápidamente.
 - Jerarquía tipográfica clara: etiquetas pequeñas, títulos firmes e importes tabulares.
 - Superficies redondeadas y suavemente elevadas que conservan un carácter profesional.
 
 ## Colors
 
-La paleta es un sistema semántico de dos voces: un navy institucional para el chrome y la acción, y hues de estado para comunicar en qué punto del ciclo está una orden. Todo lo demás son neutros fríos.
+La paleta es monocroma: tinta casi negra sobre neutros cálidos de hue ≈106.5, con saturación `C/L ≤ 0.02` en todo token neutro. El color se reserva a los hues de estado, que dicen en qué punto del ciclo está una orden, y a unas pocas señales con significado. Valores completos (claro y oscuro) en `design-system/odc/MASTER.md` §1.
 
 ### Primary
 
-- **Navy institucional** `oklch(0.3462 0.0736 256.04)`: acción primaria, anillo de foco, texto destacado y bloques de resumen en tema claro. En tema oscuro, el rol se invierte a un neutro claro para conservar contraste.
+- **Tinta** `oklch(0.1913 0 0)` (`#141414`): acción primaria, anillo de foco y texto principal. La acción primaria se distingue por masa (superficie sólida en tinta), no por hue. En tema oscuro el rol se invierte a un neutro claro `#F2F2F0`.
 
 ### Accent
 
-- **Verde de liquidación** `oklch(0.5960 0.1274 163.23)`: reservado a la confirmación de pago y al cierre de la orden. No es el color de todos los CTA.
+- **Verde de liquidación** `oklch(0.4526 0.1042 152.37)` (`#1A6638`): reservado a la confirmación de pago y al cierre de la orden; es el mismo verde que el estado "Completada". No es el color de todos los CTA.
 
 ### Secondary
 
-- **Gris de trabajo:** fondos secundarios, controles neutros y estados hover de bajo énfasis.
+- **Gris de trabajo** `#F6F6F5`: fondos secundarios, controles neutros y estados hover de bajo énfasis (`--accent` `#E9E9E6`).
 
 ### Tertiary
 
-- **Rojo de excepción:** errores, rechazo y validación fallida; se usa con fondo suavizado, nunca como decoración.
+- **Rojo de excepción** `oklch(0.4894 0.1760 28.84)` (`#AE231B`): errores, rechazo, alertas y validación fallida; mismo rojo que "Rechazada". Nunca decoración.
 
 ### Neutral
 
-- **Papel operativo:** la superficie base clara y el fondo de tarjetas en tema claro.
-- **Tinta de registro:** texto principal, métricas y contraste estructural.
-- **Línea de separación:** bordes, campos y divisiones de baja prominencia.
-- **Texto de contexto:** descripciones, ayudas y metadatos secundarios.
+- **Lienzo** `#E6E6E4`: fondo detrás del contenedor de la app.
+- **Papel operativo** `#F6F6F5` y **tarjeta** `#FFFFFF`: superficie base y fondo de tarjetas en tema claro.
+- **Tinta de registro** `#141414`: texto principal, métricas y contraste estructural.
+- **Línea de separación** `#ECECE9`: bordes y divisiones de baja prominencia. Los campos usan `--input` `#8A8A87`, que alcanza 3:1 sobre toda superficie donde se apoya un control.
+- **Texto de contexto** `#6B6B69`: descripciones, ayudas y metadatos secundarios.
+
+### Inverse
+
+- **Bloque inverso** `#1A1A1A` con tiles `#242424`, borde `#333332`, texto `#FFFFFF` / `#A9A9A6` y deltas `#5BD48A` (positivo) / `#FF8A80` (negativo): resúmenes y KPIs destacados dentro de la página clara.
 
 ### Named Rules
 
-**The Two-Color Rule.** La interfaz tiene exactamente dos voces cromáticas: el navy institucional para chrome, acción primaria y foco; y los hues de estado para el ciclo de una orden. Cualquier otro color está prohibido, igual que los gradientes decorativos. El navy no es ornamento de marca: es lo que distingue una acción primaria de una secundaria, distinción que un gris acromático no puede hacer.
+**The Monochrome Rule.** La interfaz habla en tinta. Todo token neutro —fondos, superficies, texto, bordes, primario y foco— es un gris cálido con saturación `C/L ≤ 0.02`. El color queda reservado a los hues de estado y a las señales: rojo de excepción, verde de liquidación y los deltas del bloque inverso. Cualquier otro color está prohibido, igual que los gradientes decorativos.
 
-*(Sustituye a la Status-Only Color Rule original, que prohibía todo acento. Motivo del cambio y alternativas descartadas en `design-system/odc/MASTER.md` §9.)*
+*(Sustituye a la Two-Color Rule —navy institucional + hues de estado—, que a su vez había sustituido a la Status-Only Color Rule original. Motivo del cambio en `design-system/odc/MASTER.md` §9.)*
 
 **The Inverted Ledger Rule.** El modo oscuro conserva los mismos roles semánticos invirtiendo fondo, superficie y texto; no crea una segunda identidad visual.
 
@@ -143,15 +174,18 @@ La paleta es un sistema semántico de dos voces: un navy institucional para el c
 
 ### Hierarchy
 
-- **Display** (600, 1.875rem, 1.2, -0.02em): títulos de página y resúmenes de mayor jerarquía.
-- **Headline** (600, 1.5rem, 1.2, -0.02em): métricas destacadas y encabezados de bloques operativos.
-- **Title** (500–600, 1rem–1.25rem): títulos de tarjetas, órdenes y diálogos.
-- **Body** (400, 0.875rem, 1.5): lectura de formularios, tablas y contenido operativo.
-- **Label** (600, 0.75rem, 0.06em, mayúsculas): nombres de métricas, campos y categorías; se reserva para información escaneable.
+Cada rol es una utilidad `text-<rol>` de Tailwind declarada en `styles.css` (tamaño, line-height, tracking y peso a la vez).
+
+- **KPI** (`text-kpi`: 600, 2rem, 1.1, -0.02em): cifras hero de métricas.
+- **Display** (`text-display`: 600, 1.75rem, 1.15, -0.02em): títulos de página.
+- **Title** (`text-title`: 600, 1rem, 1.35, -0.01em): títulos de tarjetas, órdenes y diálogos.
+- **Body** (`text-body`: 400, 0.875rem, 1.5): lectura de formularios, tablas y contenido operativo.
+- **Meta** (`text-meta`: 400, 0.75rem, 1.4): metadatos y ayudas.
+- **Label** (`text-label`: 500, 0.6875rem, 1.3, 0.06em, mayúsculas): nombres de métricas, campos y categorías; se reserva para información escaneable.
 
 ### Named Rules
 
-**The Number-First Rule.** Importes, fechas y cifras operativas usan peso medio o semibold; los valores numéricos alineables usan cifras tabulares cuando el contexto lo requiere.
+**The Number-First Rule.** Todo uso de `text-kpi` y todo importe, folio o fecha usa la utilidad nativa `tabular-nums`, sin alias propio. Importes y cifras operativas pesan medio o semibold.
 
 ## Layout
 
@@ -178,9 +212,13 @@ ODC usa capas suavemente elevadas. Las superficies descansan sobre el color de f
 
 **The Gentle Layer Rule.** Una sombra confirma una capa de trabajo; no se usa para decorar botones, tablas ni cada bloque de contenido.
 
+*Declaradas para el rediseño y todavía sin uso:* `shadow-block` (bloques inversos) y `shadow-mark` (marca), con variante oscura. Ver `design-system/odc/MASTER.md` §11.
+
 ## Shapes
 
 Los controles tienen esquinas cerradas y consistentes: botones, campos y áreas de interacción usan una curva de 0.375rem; tarjetas y diálogos llegan a 0.625rem; los badges, a 0.25rem. Un radio amplio sobre un control de 2rem produce una cápsula, lectura de app de consumo que no corresponde a una herramienta financiera. Los bordes son finos y de bajo contraste, a menudo sustituidos por un anillo sutil. Las superficies no usan recortes angulosos ni formas expresivas.
+
+*Declarados para el rediseño y todavía sin uso:* `rounded-container` (1.5rem, contenedor de la app) y `rounded-tile` (0.875rem, tiles internos). Ver `design-system/odc/MASTER.md` §11.
 
 ## Components
 
@@ -189,7 +227,7 @@ Los controles tienen esquinas cerradas y consistentes: botones, campos y áreas 
 **Character:** acciones compactas, táctiles y confiables.
 
 - **Shape:** esquinas cerradas (0.375rem), altura predeterminada de 2rem y padding lateral de 0.75rem. Área táctil mínima de 44×44px en móvil, resuelta con padding y no con altura del control.
-- **Primary:** navy institucional con texto invertido; en hover reduce la intensidad de la superficie al 80%.
+- **Primary:** tinta sólida con texto invertido; en hover reduce la intensidad de la superficie al 80%.
 - **Confirm:** verde de liquidación, exclusivo para registrar pago y completar la orden.
 - **Outline / Ghost:** la alternativa visible usa borde de separación y fondo base; la alternativa ghost sólo revela superficie al hover o expansión.
 - **Focus / Active:** foco con anillo de 3px al 30% y desplazamiento vertical de 1px al activar; estados deshabilitados al 50% de opacidad.
@@ -199,7 +237,7 @@ Los controles tienen esquinas cerradas y consistentes: botones, campos y áreas 
 **Character:** módulos de revisión claramente delimitados, nunca cajas pesadas.
 
 - **Corner Style:** radio de 0.625rem.
-- **Background:** blanco puro sobre el fondo frío de la aplicación; la tarjeta se separa por tono, no solo por borde.
+- **Background:** blanco puro sobre el fondo cálido de la aplicación; la tarjeta se separa por tono, no solo por borde.
 - **Shadow Strategy:** `shadow-xs` y borde de 1px; el borde divisorio interno organiza cabeceras y contenido. Sin elevación ni desplazamiento en hover.
 - **Internal Padding:** 1rem por defecto; 0.75rem para la variante compacta.
 
@@ -225,7 +263,7 @@ Los controles tienen esquinas cerradas y consistentes: botones, campos y áreas 
 **Character:** etiquetas de estado informativas, no botones de acento.
 
 - **Style:** badge sin borde, radio de 0.25rem y peso medio, usando pares token texto/superficie por estado (`--status-*` / `--status-*-surface`). Sin clases de color hardcodeadas.
-- **Semantic mapping:** borrador usa pizarra; pendiente, ámbar; presupuesto, cielo; compra, azul; pago, violeta; evidencia, cian; completada, esmeralda; rechazo, rojo.
+- **Semantic mapping:** borrador usa gris cálido; pendiente de Administración, ámbar; presupuesto aprobado, azul; lista para comprar, índigo; pago registrado, azul petróleo; pendiente de factura, naranja tostado; completada, verde; rechazada, rojo. Valores y contrastes en `design-system/odc/MASTER.md` §1.
 - **El color nunca comunica solo:** el badge lleva siempre su etiqueta textual y su atributo `data-status`.
 
 ### Dialogs
@@ -238,11 +276,11 @@ Los controles tienen esquinas cerradas y consistentes: botones, campos y áreas 
 
 ### Executive workspace components — enmienda aprobada #32
 
-**Character:** datos completos y acciones concretas, con Inter, navy y tokens vigentes; etiquetas en sentence case y tracking normal dentro del dashboard y Mis tareas.
+**Character:** datos completos y acciones concretas, con Inter, tinta y tokens vigentes; etiquetas en sentence case y tracking normal dentro del dashboard y Mis tareas.
 
 - **Métrica ejecutiva:** cifra tabular de 24px, etiqueta/criterio de 12px y divisor antes del criterio. Usa el radio de tarjeta vigente, padding del token `executive-metric` y ninguna sombra; las cuatro cifras mantienen su definición aunque cambie la tabla.
 - **Tabla operativa compartida:** tabla semántica con cabecera, filtros etiquetados, contador integrado y pie de paginación. Conserva folio, proveedor, descripción, estado, creación/antigüedad, importe y siguiente acción. Ancho mínimo local de 820px, texto de 12px, filas con divisores y sin elevación; contenido largo se ajusta dentro de las celdas. Búsqueda explícita, estado y orden consultan el servidor, con 10 filas por página. Las filas conducen al flujo permitido y no ejecutan transiciones.
-- **Analítica:** línea SVG para 12 meses, escala desde cero y tabla textual desplegable equivalente; distribución con ocho etiquetas de estado, cantidades explícitas y barras navy. Los ejes usan 16 unidades SVG en un viewBox de 720px con ancho mínimo de 560px: al menos 12px efectivos de lectura. No comprimir la gráfica hasta volver ilegibles sus meses.
+- **Analítica:** línea SVG para 12 meses, escala desde cero y tabla textual desplegable equivalente; distribución con ocho etiquetas de estado, cantidades explícitas y barras en tinta. Los ejes usan 16 unidades SVG en un viewBox de 720px con ancho mínimo de 560px: al menos 12px efectivos de lectura. No comprimir la gráfica hasta volver ilegibles sus meses.
 - **Revisión de nueva ODC:** el Dialog existente muestra el payload validado, total estimado MXN y destino antes de escribir. Descripción y comentarios respetan saltos y ajustan palabras largas; el contenido tiene scroll vertical local con altura máxima de viewport menos 32px. «Volver a editar» conserva campos; la acción principal nombra Borrador o Administración y se bloquea al procesar. El resultado muestra folio/estado reales y acceso al detalle; un envío fallido conserva la identidad del borrador para reintentar solo ese envío.
 - **Estados de consulta:** carga anunciada, vacío propio por sección y error recuperable conservan el contexto solicitado. No presentar datos previos como nuevos ni una creación de resultado incierto como confirmada. Mantener foco visible, Escape y devolución de foco en el modal; conservar tema persistido desde el primer pintado y movimiento reducido.
 
@@ -250,15 +288,15 @@ Los controles tienen esquinas cerradas y consistentes: botones, campos y áreas 
 
 ### Do:
 
-- **Do** conservar el navy y los neutros como voz principal y usar color de estado para el ciclo de la orden, error o progreso.
+- **Do** conservar la tinta y los neutros cálidos como voz principal y usar color solo para el estado de la orden y las señales (error, liquidación, deltas).
 - **Do** mantener controles compactos de 2rem con foco visible de 3px.
 - **Do** usar tarjetas o diálogos sólo cuando representen una capa de trabajo real.
-- **Do** mostrar importes y métricas con jerarquía fuerte y cifras tabulares cuando se comparen.
+- **Do** mostrar importes, folios, fechas y métricas con jerarquía fuerte y `tabular-nums`.
 - **Do** respetar la inversión semántica completa entre tema claro y oscuro.
 
 ### Don't:
 
-- **Don't** añadir gradientes, fondos ilustrativos o cualquier color fuera del navy y los hues de estado.
+- **Don't** añadir gradientes, fondos ilustrativos o cualquier color fuera de los hues de estado y las señales.
 - **Don't** usar el verde de liquidación fuera de registrar pago y completar la orden.
 - **Don't** elevar ni desplazar tarjetas y filas en hover; una tabla que levita al pasar el ratón es ruido, no feedback.
 - **Don't** aumentar la elevación de cada bloque: las sombras son una señal de capa, no un relleno visual.
