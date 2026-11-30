@@ -82,6 +82,11 @@
   --inverse-border: oklch(0.3207 0.0017 106.50);
   --inverse-positive: oklch(0.7823 0.1524 153.91);
   --inverse-negative: oklch(0.7594 0.1435 26.08);
+  /* Sombras solo en bloques oscuros y en la marca (rediseño 2026). Se exponen
+     como shadow-block y shadow-mark; forced-colors las descarta, así que nunca
+     son la única frontera de una superficie. */
+  --elevation-block: 0 12px 30px rgb(0 0 0 / 0.12);
+  --elevation-mark: 0 4px 10px rgb(0 0 0 / 0.18);
 }
 
 /* Inverted Ledger Rule: mismos roles semánticos que :root, nunca roles nuevos.
@@ -148,6 +153,8 @@
   --inverse-border: oklch(0.3593 0.0034 106.57);
   --inverse-positive: oklch(0.7823 0.1524 153.91);
   --inverse-negative: oklch(0.7594 0.1435 26.08);
+  --elevation-block: 0 12px 30px rgb(0 0 0 / 0.4);
+  --elevation-mark: 0 4px 10px rgb(0 0 0 / 0.4);
 }
 
 /* Mejora, no arreglo: --input ya alcanza 3:1 siempre (decisión D6). Cuando el
@@ -174,6 +181,34 @@
   --radius-xl: calc(var(--radius) + 4px);
   --radius-card: 0.625rem;
   --radius-badge: 0.25rem;
+  /* Radios del rediseño 2026, aún sin uso (features 47-49): contenedor de la
+     app y tiles internos. Los de arriba no cambian (decisión D2). */
+  --radius-container: 1.5rem;
+  --radius-tile: 0.875rem;
+  --shadow-block: var(--elevation-block);
+  --shadow-mark: var(--elevation-mark);
+  /* Escala tipográfica: tamaño en rem y line-height sin unidad. Las cifras usan
+     la utilidad nativa de Tailwind, sin alias aquí (MASTER §2, Number-First). */
+  --text-kpi: 2rem;
+  --text-kpi--line-height: 1.1;
+  --text-kpi--letter-spacing: -0.02em;
+  --text-kpi--font-weight: 600;
+  --text-display: 1.75rem;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 600;
+  --text-title: 1rem;
+  --text-title--line-height: 1.35;
+  --text-title--letter-spacing: -0.01em;
+  --text-title--font-weight: 600;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.5;
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1.4;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.06em;
+  --text-label--font-weight: 500;
   --color-canvas: var(--canvas);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
