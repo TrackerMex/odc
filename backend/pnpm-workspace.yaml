@@ -1,0 +1,8 @@
+allowBuilds:
+  bcrypt: false
+  unrs-resolver: false
+
+# pnpm >= 11 ignores the "pnpm" field in package.json; overrides must live here.
+# Keep in sync with package.json "pnpm.overrides" (read by pnpm 10 in Dockerfile.dev).
+overrides:
+  multer: ^2.4.0
