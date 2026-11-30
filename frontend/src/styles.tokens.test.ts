@@ -1072,3 +1072,19 @@ describe('redesign-theme-tokens R12: fuente única documentada y enmiendas regis
     },
   )
 })
+
+describe('redesign-theme-tokens R14: acta de verificación en navegador', () => {
+  // El contenido lo copia en vivo y lo firma un humano; el test solo garantiza
+  // que el acta existe y declara sus cuatro secciones. Sin veredicto humano
+  // afirmativo el reviewer no aprueba el cierre aunque esto esté en verde.
+  const ACTA = 'progress/verify_redesign-theme-tokens.md'
+
+  it.each([
+    '## 1. getComputedStyle en los dos temas',
+    '## 2. Las 8 badges de estado en claro y oscuro',
+    '## 3. Superficie inversa y deltas en claro y oscuro',
+    '## 4. Veredicto humano',
+  ])('el acta declara la sección "%s"', (heading) => {
+    expect(readFileSync(`${repoRoot}${ACTA}`, 'utf8')).toContain(heading)
+  })
+})
