@@ -914,3 +914,86 @@ describe('redesign-theme-tokens R8: color-scheme y contraste reforzado', () => {
     },
   )
 })
+
+describe('redesign-theme-tokens R9: radios nuevos sin cambiar los existentes', () => {
+  // D2: el redondeo del rediseño para controles, tarjetas y chips se difiere a
+  // las features 47-49; aquí solo se añaden los dos radios que no existían.
+  it.each([
+    ['--radius-container', '1.5rem'],
+    ['--radius-tile', '0.875rem'],
+  ])('@theme inline declara %s: %s', (token, value) => {
+    expect(theme[token]).toBe(value)
+  })
+
+  it.each([
+    ['--radius-sm', 'calc(var(--radius) - 4px)'],
+    ['--radius-md', 'calc(var(--radius) - 2px)'],
+    ['--radius-lg', 'var(--radius)'],
+    ['--radius-xl', 'calc(var(--radius) + 4px)'],
+    ['--radius-card', '0.625rem'],
+    ['--radius-badge', '0.25rem'],
+  ])('@theme inline conserva %s: %s', (token, value) => {
+    expect(theme[token]).toBe(value)
+  })
+})
+
+describe('redesign-theme-tokens R10: sombras como tokens con variante oscura', () => {
+  const bySelector = { ':root': root, '.dark': dark }
+
+  it.each([
+    [':root', '--elevation-block', '0 12px 30px rgb(0 0 0 / 0.12)'],
+    [':root', '--elevation-mark', '0 4px 10px rgb(0 0 0 / 0.18)'],
+    ['.dark', '--elevation-block', '0 12px 30px rgb(0 0 0 / 0.4)'],
+    ['.dark', '--elevation-mark', '0 4px 10px rgb(0 0 0 / 0.4)'],
+  ] as const)('%s declara %s: %s', (selector, token, value) => {
+    expect(bySelector[selector][token]).toBe(value)
+  })
+
+  it.each([
+    ['--shadow-block', 'var(--elevation-block)'],
+    ['--shadow-mark', 'var(--elevation-mark)'],
+  ])('@theme inline declara %s: %s', (token, value) => {
+    expect(theme[token]).toBe(value)
+  })
+})
+
+describe('redesign-theme-tokens R11: escala tipográfica e Inter', () => {
+  const SCALE = {
+    kpi: ['2rem', '1.1', '-0.02em', '600'],
+    display: ['1.75rem', '1.15', '-0.02em', '600'],
+    title: ['1rem', '1.35', '-0.01em', '600'],
+    body: ['0.875rem', '1.5', undefined, undefined],
+    meta: ['0.75rem', '1.4', undefined, undefined],
+    label: ['0.6875rem', '1.3', '0.06em', '500'],
+  } as const
+
+  it.each(Object.entries(SCALE))(
+    '--text-%s declara tamaño, line-height, tracking y peso',
+    (role, [size, lineHeight, letterSpacing, fontWeight]) => {
+      const token = `--text-${role}`
+      expect({
+        size: theme[token],
+        lineHeight: theme[`${token}--line-height`],
+        letterSpacing: theme[`${token}--letter-spacing`],
+        fontWeight: theme[`${token}--font-weight`],
+      }).toEqual({ size, lineHeight, letterSpacing, fontWeight })
+    },
+  )
+
+  it('los tamaños van en rem y el line-height sin unidad', () => {
+    for (const role of Object.keys(SCALE)) {
+      expect(theme[`--text-${role}`]).toMatch(/^[\d.]+rem$/)
+      expect(theme[`--text-${role}--line-height`]).toMatch(/^[\d.]+$/)
+    }
+  })
+
+  it('Inter Variable sigue siendo la primera familia de --font-sans', () => {
+    expect(theme['--font-sans'].split(',')[0].trim()).toBe("'Inter Variable'")
+  })
+
+  // tabular-nums es la utilidad nativa de Tailwind; un alias propio sería una
+  // segunda forma de pedir lo mismo.
+  it('styles.css no declara un alias de cifras tabulares', () => {
+    expect(css).not.toMatch(/tabular|font-variant-numeric/)
+  })
+})
