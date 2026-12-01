@@ -23,7 +23,8 @@ estado: in_progress (spec aprobada por humano 2026-11-30)
 bloqueos: init.sh VERDE tras mover overrides a pnpm-workspace.yaml (ver progress/impl_pnpm12-overrides.md).
   Decidido A+B: pnpm-workspace.yaml versionados + --frozen-lockfile; init.sh re-verificado VERDE.
 spec_author: done → specs/redesign-theme-tokens/ (aprobada)
-implementer: en curso
+implementer: done → progress/impl_redesign-theme-tokens.md (init.sh verde; R14 PENDIENTE: verificación en navegador + firma humana)
+reviewer: en curso
 ```
 
 ---
