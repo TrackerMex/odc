@@ -1,0 +1,399 @@
+{
+  "hiddenOverlays": [
+    "BUTTON  go350417626 go102661170 go1771464486 <button type=\"button\" aria-label=\"Open TanStack Devtools\" class=\"go35041762",
+    "DIV tanstack_devtools go993974557 go534384530 go3498987148 go3383159955 <div data-testid=\"tsd-main-panel\" id=\"tanstack_d"
+  ],
+  "chrome": "159.0.8154.58",
+  "url": "http://localhost:3000/?month=2026-12&page=1",
+  "viewport": "1440x900",
+  "user": "dg@odc.local (DIRECTOR_GENERAL)",
+  "startedAt": "2026-12-14T04:36:49.369Z",
+  "themes": {
+    "light": {
+      "colorScheme": "light",
+      "htmlClass": "",
+      "storedTheme": "light",
+      "tokens": {
+        "--canvas": {
+          "computed": "oklch(0.9244 0.0027 106.45)",
+          "srgb": "#E6E6E4"
+        },
+        "--background": {
+          "computed": "oklch(0.9729 0.0013 106.42)",
+          "srgb": "#F6F6F5"
+        },
+        "--card": {
+          "computed": "oklch(1 0 0)",
+          "srgb": "#FFFFFF"
+        },
+        "--primary": {
+          "computed": "oklch(0.1913 0 0)",
+          "srgb": "#141414"
+        },
+        "--ring": {
+          "computed": "oklch(0.1913 0 0)",
+          "srgb": "#141414"
+        },
+        "--input": {
+          "computed": "oklch(0.6325 0.0044 106.53)",
+          "srgb": "#8A8A87"
+        },
+        "--accent-action": {
+          "computed": "oklch(0.4526 0.1042 152.37)",
+          "srgb": "#1A6638"
+        },
+        "--destructive": {
+          "computed": "oklch(0.4894 0.1760 28.84)",
+          "srgb": "#AE231B"
+        },
+        "--inverse": {
+          "computed": "oklch(0.2178 0 0)",
+          "srgb": "#1A1A1A"
+        }
+      },
+      "badges": [
+        {
+          "label": "Borrador",
+          "className": "bg-status-draft-surface text-status-draft",
+          "text": "#4A4A48",
+          "surface": "#EFEFED",
+          "textContrast": 7.71,
+          "surfaceVsCard": 1.15,
+          "surfaceLum": 0.862
+        },
+        {
+          "label": "Pendiente de Administración",
+          "className": "bg-status-pending-surface text-status-pending",
+          "text": "#844600",
+          "surface": "#FFF0D9",
+          "textContrast": 6.55,
+          "surfaceVsCard": 1.12,
+          "surfaceLum": 0.8859
+        },
+        {
+          "label": "Presupuesto aprobado",
+          "className": "bg-status-budget-surface text-status-budget",
+          "text": "#2445A3",
+          "surface": "#E5ECFF",
+          "textContrast": 7.24,
+          "surfaceVsCard": 1.18,
+          "surfaceLum": 0.8387
+        },
+        {
+          "label": "Lista para comprar",
+          "className": "bg-status-approved-surface text-status-approved",
+          "text": "#4A35AE",
+          "surface": "#ECE8FF",
+          "textContrast": 7.28,
+          "surfaceVsCard": 1.2,
+          "surfaceLum": 0.8277
+        },
+        {
+          "label": "Pago registrado",
+          "className": "bg-status-paid-surface text-status-paid",
+          "text": "#13586E",
+          "surface": "#E0F2F6",
+          "textContrast": 6.87,
+          "surfaceVsCard": 1.15,
+          "surfaceLum": 0.8601
+        },
+        {
+          "label": "Pendiente de factura",
+          "className": "bg-status-evidence-surface text-status-evidence",
+          "text": "#933608",
+          "surface": "#FCE9DA",
+          "textContrast": 6.42,
+          "surfaceVsCard": 1.18,
+          "surfaceLum": 0.8404
+        },
+        {
+          "label": "Completada",
+          "className": "bg-status-done-surface text-status-done",
+          "text": "#1A6638",
+          "surface": "#E1F3E6",
+          "textContrast": 6.05,
+          "surfaceVsCard": 1.16,
+          "surfaceLum": 0.8582
+        },
+        {
+          "label": "Rechazada",
+          "className": "bg-status-rejected-surface text-status-rejected",
+          "text": "#AE231B",
+          "surface": "#FDE6E3",
+          "textContrast": 5.76,
+          "surfaceVsCard": 1.19,
+          "surfaceLum": 0.8302
+        }
+      ],
+      "cardBg": "#FFFFFF",
+      "cardBox": {
+        "x": 986.625,
+        "y": 517.484375,
+        "width": 410.375,
+        "height": 486
+      },
+      "probe": {
+        "generated": {
+          "bg-inverse": false,
+          "text-inverse-foreground": false,
+          "border-inverse-border": false,
+          "rounded-tile": false,
+          "shadow-block": false,
+          "text-inverse-muted-foreground": false,
+          "text-label": false,
+          "text-kpi": false,
+          "bg-inverse-tile": false,
+          "text-inverse-positive": false,
+          "text-inverse-negative": false
+        },
+        "inlineFallbacks": [
+          "bg-inverse",
+          "text-inverse-foreground",
+          "border-inverse-border",
+          "rounded-tile",
+          "shadow-block",
+          "text-inverse-muted-foreground",
+          "text-label",
+          "text-kpi",
+          "bg-inverse-tile",
+          "text-inverse-positive",
+          "text-inverse-negative"
+        ],
+        "inverse": "#1A1A1A",
+        "inverseTile": "#242424",
+        "card": "#FFFFFF",
+        "pageBehindProbe": "#FFFFFF",
+        "borderColor": "#333332",
+        "borderWidth": "1px",
+        "borderRadius": "14px",
+        "boxShadow": "rgba(0, 0, 0, 0.12) 0px 12px 30px 0px",
+        "lum": {
+          "inverse": 0.0103,
+          "card": 1,
+          "tile": 0.0176,
+          "border": 0.033
+        },
+        "contrast": {
+          "foregroundOnInverse": 17.4,
+          "mutedOnInverse": 7.39,
+          "positiveOnInverse": 9.31,
+          "negativeOnInverse": 7.62,
+          "positiveOnTile": 8.3,
+          "negativeOnTile": 6.8,
+          "borderVsInverse": 1.38,
+          "borderVsPage": 12.65,
+          "inverseVsCard": 17.4
+        },
+        "fontSizes": {
+          "label": "11px",
+          "kpi": "32px"
+        },
+        "box": {
+          "x": 233,
+          "y": 11,
+          "width": 1196,
+          "height": 131.484375
+        }
+      },
+      "files": {
+        "dashboard": "r14-light-dashboard.png",
+        "badges": "r14-light-badges.png",
+        "probe": "r14-light-probe.png"
+      }
+    },
+    "dark": {
+      "colorScheme": "dark",
+      "htmlClass": "dark",
+      "storedTheme": "dark",
+      "tokens": {
+        "--canvas": {
+          "computed": "oklch(0.1496 0 0)",
+          "srgb": "#0B0B0B"
+        },
+        "--background": {
+          "computed": "oklch(0.1818 0.0020 106.60)",
+          "srgb": "#121211"
+        },
+        "--card": {
+          "computed": "oklch(0.2261 0.0019 106.55)",
+          "srgb": "#1C1C1B"
+        },
+        "--primary": {
+          "computed": "oklch(0.9606 0.0027 106.45)",
+          "srgb": "#F2F2F0"
+        },
+        "--ring": {
+          "computed": "oklch(0.9606 0.0027 106.45)",
+          "srgb": "#F2F2F0"
+        },
+        "--input": {
+          "computed": "oklch(0.5652 0.0030 106.50)",
+          "srgb": "#767674"
+        },
+        "--accent-action": {
+          "computed": "oklch(0.7800 0.1600 152.37)",
+          "srgb": "#58D484"
+        },
+        "--destructive": {
+          "computed": "oklch(0.7594 0.1435 26.08)",
+          "srgb": "#FF8A80"
+        },
+        "--inverse": {
+          "computed": "oklch(0.2682 0.0018 106.52)",
+          "srgb": "#262625"
+        }
+      },
+      "badges": [
+        {
+          "label": "Borrador",
+          "className": "bg-status-draft-surface text-status-draft",
+          "text": "#C4C4C1",
+          "surface": "#2B2B29",
+          "textContrast": 8.12,
+          "surfaceVsCard": 1.2,
+          "surfaceLum": 0.024
+        },
+        {
+          "label": "Pendiente de Administración",
+          "className": "bg-status-pending-surface text-status-pending",
+          "text": "#FAB27A",
+          "surface": "#3E2510",
+          "textContrast": 7.93,
+          "surfaceVsCard": 1.2,
+          "surfaceLum": 0.0238
+        },
+        {
+          "label": "Presupuesto aprobado",
+          "className": "bg-status-budget-surface text-status-budget",
+          "text": "#A8C4FF",
+          "surface": "#1F2B44",
+          "textContrast": 8.07,
+          "surfaceVsCard": 1.21,
+          "surfaceLum": 0.0244
+        },
+        {
+          "label": "Lista para comprar",
+          "className": "bg-status-approved-surface text-status-approved",
+          "text": "#BCBDFF",
+          "surface": "#282843",
+          "textContrast": 8.04,
+          "surfaceVsCard": 1.2,
+          "surfaceLum": 0.0237
+        },
+        {
+          "label": "Pago registrado",
+          "className": "bg-status-paid-surface text-status-paid",
+          "text": "#8FCFE8",
+          "surface": "#06303E",
+          "textContrast": 8.17,
+          "surfaceVsCard": 1.22,
+          "surfaceLum": 0.025
+        },
+        {
+          "label": "Pendiente de factura",
+          "className": "bg-status-evidence-surface text-status-evidence",
+          "text": "#FFAD8F",
+          "surface": "#402217",
+          "textContrast": 7.97,
+          "surfaceVsCard": 1.19,
+          "surfaceLum": 0.023
+        },
+        {
+          "label": "Completada",
+          "className": "bg-status-done-surface text-status-done",
+          "text": "#8FD8A3",
+          "surface": "#16321F",
+          "textContrast": 8.29,
+          "surfaceVsCard": 1.23,
+          "surfaceLum": 0.0255
+        },
+        {
+          "label": "Rechazada",
+          "className": "bg-status-rejected-surface text-status-rejected",
+          "text": "#FFAB9F",
+          "surface": "#41211D",
+          "textContrast": 7.93,
+          "surfaceVsCard": 1.19,
+          "surfaceLum": 0.023
+        }
+      ],
+      "cardBg": "#1C1C1B",
+      "cardBox": {
+        "x": 986.625,
+        "y": 517.484375,
+        "width": 410.375,
+        "height": 486
+      },
+      "probe": {
+        "generated": {
+          "bg-inverse": false,
+          "text-inverse-foreground": false,
+          "border-inverse-border": false,
+          "rounded-tile": false,
+          "shadow-block": false,
+          "text-inverse-muted-foreground": false,
+          "text-label": false,
+          "text-kpi": false,
+          "bg-inverse-tile": false,
+          "text-inverse-positive": false,
+          "text-inverse-negative": false
+        },
+        "inlineFallbacks": [
+          "bg-inverse",
+          "text-inverse-foreground",
+          "border-inverse-border",
+          "rounded-tile",
+          "shadow-block",
+          "text-inverse-muted-foreground",
+          "text-label",
+          "text-kpi",
+          "bg-inverse-tile",
+          "text-inverse-positive",
+          "text-inverse-negative"
+        ],
+        "inverse": "#262625",
+        "inverseTile": "#30302E",
+        "card": "#1C1C1B",
+        "pageBehindProbe": "#1C1C1B",
+        "borderColor": "#3D3D3B",
+        "borderWidth": "1px",
+        "borderRadius": "14px",
+        "boxShadow": "rgba(0, 0, 0, 0.4) 0px 12px 30px 0px",
+        "lum": {
+          "inverse": 0.0193,
+          "card": 0.0116,
+          "tile": 0.0294,
+          "border": 0.0465
+        },
+        "contrast": {
+          "foregroundOnInverse": 13.51,
+          "mutedOnInverse": 6.43,
+          "positiveOnInverse": 8.1,
+          "negativeOnInverse": 6.64,
+          "positiveOnTile": 7.07,
+          "negativeOnTile": 5.79,
+          "borderVsInverse": 1.39,
+          "borderVsPage": 1.57,
+          "inverseVsCard": 1.13
+        },
+        "fontSizes": {
+          "label": "11px",
+          "kpi": "32px"
+        },
+        "box": {
+          "x": 233,
+          "y": 11,
+          "width": 1196,
+          "height": 131.484375
+        }
+      },
+      "files": {
+        "dashboard": "r14-dark-dashboard.png",
+        "badges": "r14-dark-badges.png",
+        "probe": "r14-dark-probe.png"
+      }
+    }
+  },
+  "consoleErrors": [],
+  "finishedAt": "2026-12-14T04:36:50.968Z"
+}
