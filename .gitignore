@@ -1,5 +1,7 @@
 .env
 backend/uploads/
 .obsidian/
-# Local pnpm content-addressable stores (created by pnpm inside the dev containers)
+
+# Local pnpm stores and dependency preparation metadata
 .pnpm-store/
+.odc-dependencies/
