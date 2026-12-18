@@ -1,3 +1,4 @@
+import { RemoveQuotationUseCase } from '../../application/use-cases/remove-quotation.usecase';
 import { GetQuotationsUseCase } from '../../application/use-cases/get-quotations.usecase';
 import { GetOdcUseCase } from '../../application/use-cases/get-odc.usecase';
 import { ODC_STATUSES } from '../../domain/entities/purchase-order.entity';
@@ -30,6 +31,7 @@ beforeAll(async () => {
     controllers: [QuotationsController],
     providers: [
       GetQuotationsUseCase,
+      { provide: RemoveQuotationUseCase, useValue: { execute: jest.fn() } },
       GetOdcUseCase,
       { provide: 'PurchaseOrderRepository', useValue: { findById } },
       { provide: 'QuotationRepository', useValue: { list, reference } },
@@ -144,4 +146,10 @@ describe('R3: authenticated quotation visibility and delivery', () => {
       expect(getSignedUrl).toHaveBeenCalledTimes(ODC_STATUSES.length);
     },
   );
+});
+it('R4: only OPS can request removal', async () => {
+  const remove = () => request(server).delete(path + '/' + result.id);
+  await remove().expect(401);
+  await remove().set('Cookie', cookie('DIRECTOR_GENERAL')).expect(403);
+  await remove().set('Cookie', cookie()).expect(204);
 });

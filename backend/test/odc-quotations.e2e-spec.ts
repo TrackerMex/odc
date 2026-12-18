@@ -1,3 +1,5 @@
+import { RemoveQuotationUseCase } from '../src/modules/odc/application/use-cases/remove-quotation.usecase';
+import { FileUploadRecoveryWorker } from '../src/modules/odc/infrastructure/file-upload-recovery.worker';
 import { InvalidStatusTransitionError } from '../src/modules/odc/domain/errors/invalid-status-transition.error';
 import { PurchaseOrderLineItemOrmEntity } from '../src/modules/odc/infrastructure/entities/purchase-order-line-item.orm-entity';
 import { QuotationOrmEntity } from '../src/modules/odc/infrastructure/entities/quotation.orm-entity';
@@ -175,5 +177,74 @@ describe('R3: quotation ownership', () => {
       InvalidStatusTransitionError,
     );
     expect(storage.upload).not.toHaveBeenCalled();
+  });
+});
+describe('R4: atomic removal and durable cleanup', () => {
+  it.each(['BORRADOR', 'RECHAZADA'] as const)(
+    'retries owned cleanup after unlink in %s',
+    async (status) => {
+      await sources[0].manager.update(
+        PurchaseOrderOrmEntity,
+        { id: order.id! },
+        { status, invoiceFile: 'invoice', paymentEvidenceFile: 'receipt' },
+      );
+      const first = await upload(),
+        second = await upload();
+      const storage = files();
+      const remove = new RemoveQuotationUseCase(
+        repos[0],
+        quotations(),
+        storage,
+      );
+      await expect(
+        remove.execute(order.id!, first.id, { ...actor, userId: randomUUID() }),
+      ).rejects.toThrow();
+      await expect(
+        remove.execute(order.id!, randomUUID(), actor),
+      ).rejects.toThrow();
+      const row = await sources[0].manager.findOneByOrFail(QuotationOrmEntity, {
+        id: first.id,
+      });
+      storage.deleteIfOwned.mockRejectedValueOnce(new Error('offline'));
+      await remove.execute(order.id!, first.id, actor);
+      expect(await quotations(1).list(order.id!)).toEqual([second]);
+      expect(await quotations().reference(order.id!, first.id)).toBeNull();
+      expect(await repos[1].findById(order.id!)).toMatchObject({
+        invoiceFile: 'invoice',
+        paymentEvidenceFile: 'receipt',
+      });
+      const jobs = sources[1].getRepository(OdcFileUploadOrmEntity);
+      expect(await jobs.findOneBy({ id: row.ticketId })).toMatchObject({
+        state: 'retry',
+      });
+      await jobs.update(row.ticketId, { nextAttemptAt: new Date(0) });
+      await new FileUploadRecoveryWorker(repos[1], storage).run();
+      expect(await jobs.findOneBy({ id: row.ticketId })).toMatchObject({
+        state: 'done',
+      });
+      expect(storage.deleteIfOwned).toHaveBeenCalledTimes(2);
+      expect(storage.deleteIfOwned).toHaveBeenCalledWith({
+        uploadToken: row.ticketId,
+        publicId: row.reference.split(':').pop(),
+      });
+    },
+  );
+  it('rolls back stale removal and protects linked objects even on a retry ticket', async () => {
+    const first = await upload();
+    await expect(quotations().remove(order, first.id)).rejects.toThrow();
+    expect(await quotations().list(order.id!)).toEqual([first]);
+    const row = await sources[0].manager.findOneByOrFail(QuotationOrmEntity, {
+      id: first.id,
+    });
+    await sources[0].manager.update(OdcFileUploadOrmEntity, row.ticketId, {
+      state: 'retry',
+      nextAttemptAt: new Date(0),
+    });
+    const storage = files();
+    await new FileUploadRecoveryWorker(repos[1], storage).run();
+    expect(storage.deleteIfOwned).not.toHaveBeenCalled();
+    expect(await quotations().reference(order.id!, first.id)).toEqual(
+      row.reference,
+    );
   });
 });
