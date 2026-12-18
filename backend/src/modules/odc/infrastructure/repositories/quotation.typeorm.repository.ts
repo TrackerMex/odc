@@ -25,6 +25,12 @@ async function advanceVersion(manager: EntityManager, order: PurchaseOrder) {
 @Injectable()
 export class QuotationTypeOrmRepository implements QuotationRepository {
   constructor(private readonly source: DataSource) {}
+  async reference(orderId: string, id: string) {
+    return (
+      (await this.source.manager.findOneBy(QuotationOrmEntity, { orderId, id }))
+        ?.reference ?? null
+    );
+  }
   async list(orderId: string) {
     const rows = await this.source.manager.find(QuotationOrmEntity, {
       select: { id: true, name: true },

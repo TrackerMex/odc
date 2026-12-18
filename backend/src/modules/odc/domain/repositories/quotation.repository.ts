@@ -5,6 +5,7 @@ export interface Quotation {
   name: string;
 }
 export interface QuotationRepository {
+  reference(orderId: string, id: string): Promise<string | null>;
   list(orderId: string): Promise<Quotation[]>;
   associate(
     order: PurchaseOrder,

@@ -1,3 +1,4 @@
+import { GetQuotationsUseCase } from './application/use-cases/get-quotations.usecase';
 import { QuotationsController } from './infrastructure/controller/quotations.controller';
 import { QuotationOrmEntity } from './infrastructure/entities/quotation.orm-entity';
 import { QuotationTypeOrmRepository } from './infrastructure/repositories/quotation.typeorm.repository';
@@ -45,6 +46,7 @@ import { PurchaseOrderTypeOrmRepository } from './infrastructure/repositories/pu
   controllers: [OdcController, QuotationsController],
   providers: [
     UploadQuotationUseCase,
+    GetQuotationsUseCase,
     { provide: 'QuotationRepository', useClass: QuotationTypeOrmRepository },
     FileUploadRecoveryWorker,
     CreateDraftUseCase,
