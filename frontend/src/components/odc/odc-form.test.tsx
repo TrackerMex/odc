@@ -1045,13 +1045,14 @@ describe('R6: optional quotation editing', () => {
   it('serializes individual uploads, preserves historical VAT and reports partial failure', async () => {
     const order = { ...draftOdc(), quotations: [existing], vatRateBps: 0, vatCents: 0 }
     const { request, persist, submit, onSuccess } = form(order)
-    const first = Promise.withResolvers<Response>()
-    request.mockReturnValueOnce(first.promise)
+    let resolveFirst!: (response: Response) => void
+    const first = new Promise<Response>((resolve) => { resolveFirst = resolve })
+    request.mockReturnValueOnce(first)
       .mockResolvedValueOnce(Response.json({ message: ['invalid'] }, { status: 400 }))
     expect(screen.getByLabelText<HTMLInputElement>(picker).multiple).toBe(true)
     select(file, new File(['bad'], 'Firma.pdf', { type: 'application/pdf' }))
     await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(1))
-    first.resolve(Response.json(added, { status: 201 }))
+    resolveFirst(Response.json(added, { status: 201 }))
     expect((await screen.findByRole('alert')).textContent).toMatch(/Firma.pdf.*PDF/i)
     expect(screen.getByRole('link', { name: /Oferta.png/ })).toBeTruthy()
     expect(onSuccess).toHaveBeenCalledWith({ ...order, quotations: [existing, added] })
