@@ -5,6 +5,12 @@ export interface Quotation {
   name: string;
 }
 export interface QuotationRepository {
+  prepare(
+    order: PurchaseOrder,
+    operationId: string,
+    digest: string,
+    folder: string,
+  ): Promise<{ ticket: FileUploadTicket } | { saved: Quotation }>;
   remove(order: PurchaseOrder, id: string): Promise<string | null>;
   reference(orderId: string, id: string): Promise<string | null>;
   list(orderId: string): Promise<Quotation[]>;

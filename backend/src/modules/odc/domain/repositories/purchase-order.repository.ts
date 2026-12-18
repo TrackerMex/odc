@@ -135,7 +135,7 @@ export interface PurchaseOrderRepository {
   ): Promise<PurchaseOrder>;
   prepareFileUpload(
     order: PurchaseOrder,
-    field: FileUploadTicket['field'],
+    field: UploadField,
     folder: string,
   ): Promise<FileUploadTicket>;
   claimFileRecovery(

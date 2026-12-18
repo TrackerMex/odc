@@ -26,6 +26,61 @@ async function advanceVersion(manager: EntityManager, order: PurchaseOrder) {
 @Injectable()
 export class QuotationTypeOrmRepository implements QuotationRepository {
   constructor(private readonly source: DataSource) {}
+  prepare(
+    order: PurchaseOrder,
+    operationId: string,
+    digest: string,
+    folder: string,
+  ): ReturnType<QuotationRepository['prepare']> {
+    return this.source.transaction(async (manager) => {
+      const orderId = order.id!,
+        actorId = order.createdById;
+      // Serialize reservations only. Never hold the order lock during provider IO.
+      const current = await manager.findOne(PurchaseOrderOrmEntity, {
+        where: { id: orderId, createdById: actorId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      const previous = await manager.find(OdcFileUploadOrmEntity, {
+        where: { orderId, actorId, operationId },
+      });
+      for (const job of previous) {
+        if (job.digest !== digest || job.state === 'pending')
+          throw new OdcConcurrentUpdateError();
+        // Keep the committed UUID as a tombstone even after removal.
+        if (job.quotationId) {
+          const row = await manager.findOneBy(QuotationOrmEntity, {
+            id: job.quotationId,
+            orderId,
+            ticketId: job.id,
+          });
+          if (!row) throw new OdcConcurrentUpdateError();
+          return { saved: { id: row.id, name: row.name } };
+        }
+      }
+      if (
+        !current ||
+        current.version !== order.version ||
+        current.status !== order.status
+      )
+        throw new OdcConcurrentUpdateError();
+      const id = randomUUID();
+      const ticket = manager.create(OdcFileUploadOrmEntity, {
+        id,
+        orderId,
+        actorId,
+        operationId,
+        digest,
+        expectedVersion: order.version,
+        field: 'quotation',
+        publicId: folder + '/' + id,
+        state: 'pending',
+        uploadConfirmed: false,
+        nextAttemptAt: new Date(Date.now() + 600000),
+      });
+      await manager.insert(OdcFileUploadOrmEntity, ticket);
+      return { ticket };
+    });
+  }
   async reference(orderId: string, id: string) {
     return (
       (await this.source.manager.findOneBy(QuotationOrmEntity, { orderId, id }))
@@ -47,6 +102,7 @@ export class QuotationTypeOrmRepository implements QuotationRepository {
     reference: string,
   ) {
     return this.source.transaction(async (manager) => {
+      const id = randomUUID();
       const result = await manager.update(
         OdcFileUploadOrmEntity,
         {
@@ -57,11 +113,11 @@ export class QuotationTypeOrmRepository implements QuotationRepository {
           publicId: ticket.publicId,
           state: 'pending',
         },
-        { state: 'associated', uploadConfirmed: true },
+        { state: 'associated', uploadConfirmed: true, quotationId: id },
       );
       if (result.affected !== 1) throw new OdcConcurrentUpdateError();
       await advanceVersion(manager, order);
-      const id = randomUUID();
+
       await manager.insert(QuotationOrmEntity, {
         id,
         name,

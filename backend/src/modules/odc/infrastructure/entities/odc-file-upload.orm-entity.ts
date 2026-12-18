@@ -13,7 +13,15 @@ import type {
 
 @Entity('odc_file_uploads')
 @Index('odc_file_uploads_due', ['state', 'nextAttemptAt'])
+@Index('odc_quotation_operation', ['orderId', 'actorId', 'operationId'], {
+  unique: true,
+  where: `"operationId" IS NOT NULL AND (state = 'pending' OR "quotationId" IS NOT NULL)`,
+})
 export class OdcFileUploadOrmEntity {
+  @Column({ type: 'uuid', nullable: true }) actorId: string | null;
+  @Column({ type: 'uuid', nullable: true }) operationId: string | null;
+  @Column({ type: 'uuid', nullable: true }) quotationId: string | null;
+  @Column({ type: 'varchar', nullable: true }) digest: string | null;
   @PrimaryColumn({ type: 'uuid' }) id: string;
   @Column({ type: 'uuid' }) orderId: string;
   @Column({ type: 'int' }) expectedVersion: number;

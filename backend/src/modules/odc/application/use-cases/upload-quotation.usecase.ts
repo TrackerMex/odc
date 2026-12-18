@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { FileStorageUnavailableError } from '../../../files/domain/errors/file-storage-unavailable.error';
 import {
@@ -57,11 +58,18 @@ export class UploadQuotationUseCase {
         .trim()
         .slice(0, 255) || 'Cotización';
     const folder = `odc/${order.odcNumber}/quotations`;
-    const ticket = await this.orders.prepareFileUpload(
+    const digest = createHash('sha256')
+      .update(JSON.stringify([name, input.mimeType]))
+      .update(input.buffer)
+      .digest('hex');
+    const reservation = await this.quotations.prepare(
       order,
-      'quotation',
+      input.operationId,
+      digest,
       folder,
     );
+    if ('saved' in reservation) return reservation.saved;
+    const { ticket } = reservation;
     let uploadConfirmed = false;
     try {
       const file = await this.storage.upload({
