@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import {
   toOdcResponse,
   toOdcPageResponse,
@@ -54,6 +56,24 @@ beforeAll(async () => {
   await sources[0].query(`CREATE SCHEMA "${schema}"`);
   schemaCreated = true;
   await sources[0].synchronize();
+  // Exercise production DDL, not just the development ORM schema.
+  const runner = sources[0].createQueryRunner();
+  try {
+    await runner.query(`SET search_path TO "${schema}"`);
+    await runner.query('DROP TABLE odc_quotations,odc_file_uploads');
+    for (const name of ['038-odc-file-uploads', '042-odc-quotations']) {
+      await runner.query(
+        readFileSync(
+          resolve(__dirname, '../scripts/sql/' + name + '.sql'),
+          'utf8',
+        ),
+      );
+    }
+  } finally {
+    await runner.query('ROLLBACK');
+    await runner.query('RESET search_path');
+    await runner.release();
+  }
   repos = sources.map((s) => new PurchaseOrderTypeOrmRepository(s));
   await sources[0].manager.save(UserOrmEntity, {
     id: actor.userId,
@@ -138,7 +158,10 @@ describe('R1: multiple quotations on saved orders', () => {
       const list = () => quotations(1).list(order.id!);
       expect(await list()).toEqual([]);
       const first = await upload();
-      expect(first).toEqual({ id: expect.any(String), name: 'Oferta.pdf' });
+      expect(first).toEqual({
+        id: expect.any(String) as unknown,
+        name: 'Oferta.pdf',
+      });
       expect(await list()).toEqual([first]);
       const second = await upload();
       expect(second.id).not.toBe(first.id);
@@ -147,7 +170,7 @@ describe('R1: multiple quotations on saved orders', () => {
         ...before,
         version: 2,
         quotations: [first, second],
-        updatedAt: expect.any(Date),
+        updatedAt: expect.any(Date) as unknown,
       });
     },
   );
@@ -260,7 +283,8 @@ describe('R5: recovery, replay and concurrent writes', () => {
     const storage = files(),
       key = randomUUID(),
       repo = quotations();
-    const associate = repo.associate.bind(repo);
+    const associate: QuotationTypeOrmRepository['associate'] =
+      repo.associate.bind(repo);
     jest.spyOn(repo, 'associate').mockImplementation(async (...args) => {
       await associate(...args);
       throw new Error('lost response');
