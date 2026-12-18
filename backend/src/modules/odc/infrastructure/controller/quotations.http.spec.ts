@@ -1,0 +1,90 @@
+import { INestApplication } from '@nestjs/common';
+import { JwtModule, JwtService } from '@nestjs/jwt';
+import { Test } from '@nestjs/testing';
+import { randomUUID } from 'node:crypto';
+import { Server } from 'node:http';
+import request from 'supertest';
+import { configureApp } from '../../../../bootstrap';
+import { JwtAuthGuard } from '../../../auth/infrastructure/guards/jwt-auth.guard';
+import { RolesGuard } from '../../../auth/infrastructure/guards/roles.guard';
+import { UploadQuotationUseCase } from '../../application/use-cases/upload-quotation.usecase';
+import { QuotationsController } from './quotations.controller';
+const id = randomUUID(),
+  userId = randomUUID(),
+  operationId = randomUUID();
+const path = `/api/odcs/${id}/quotations`;
+const pdf = Buffer.from('%PDF-');
+const result = { id: randomUUID(), name: 'file.pdf' };
+const execute = jest.fn().mockResolvedValue(result);
+let app: INestApplication, server: Server, jwt: JwtService;
+beforeAll(async () => {
+  const module = await Test.createTestingModule({
+    imports: [JwtModule.register({ secret: 'quotations-tests' })],
+    controllers: [QuotationsController],
+    providers: [
+      JwtAuthGuard,
+      RolesGuard,
+      { provide: UploadQuotationUseCase, useValue: { execute } },
+    ],
+  }).compile();
+  app = configureApp(module.createNestApplication());
+  app.useGlobalGuards(module.get(JwtAuthGuard), module.get(RolesGuard));
+  await app.init();
+  server = app.getHttpServer() as Server;
+  jwt = module.get(JwtService);
+});
+afterAll(async () => {
+  await app?.close();
+});
+beforeEach(() => jest.clearAllMocks());
+function cookie(role = 'DIRECTOR_OPS') {
+  return 'odc_session=' + jwt.sign({ sub: userId, role });
+}
+function post() {
+  return request(server)
+    .post(path)
+    .set('Cookie', cookie())
+    .field('operationId', operationId);
+}
+describe('R2: quotation multipart boundary', () => {
+  it.each([
+    ['application/pdf', Buffer.concat([pdf], 10485760)],
+    ['image/jpeg', Buffer.from('ffd8ff', 'hex')],
+    ['image/png', Buffer.from('89504e470d0a1a0a', 'hex')],
+  ] as const)('accepts %s including exact limit', async (contentType, data) => {
+    await post()
+      .attach('file', data, { filename: 'file.pdf', contentType })
+      .expect(201, result);
+    expect(execute).toHaveBeenCalledTimes(1);
+  });
+  it('rejects invalid files and excess fields before upload', async () => {
+    await post().expect(400);
+    for (const data of [
+      Buffer.alloc(0),
+      Buffer.from('fake'),
+      Buffer.from('ffd8ff', 'hex'),
+    ])
+      await post().attach('file', data, 'a.pdf').expect(400);
+    await post().attach('file', pdf, 'a.exe').expect(400);
+    await post()
+      .attach('file', Buffer.concat([pdf], 10485761), 'a.pdf')
+      .expect(413);
+    await post()
+      .attach('file', pdf, 'a.pdf')
+      .attach('file', pdf, 'b.pdf')
+      .expect(400);
+    await post().field('x', 'a').attach('file', pdf, 'a.pdf').expect(400);
+    await request(server)
+      .post(path)
+      .set('Cookie', cookie())
+      .field('operationId', 'x'.repeat(8193))
+      .attach('file', pdf, 'a.pdf')
+      .expect(400);
+    await request(server)
+      .post(path)
+      .set('Cookie', cookie())
+      .attach('file', pdf, 'a.pdf')
+      .expect(400);
+    expect(execute).not.toHaveBeenCalled();
+  });
+});
