@@ -1,3 +1,4 @@
+import { InvalidStatusTransitionError } from '../src/modules/odc/domain/errors/invalid-status-transition.error';
 import { PurchaseOrderLineItemOrmEntity } from '../src/modules/odc/infrastructure/entities/purchase-order-line-item.orm-entity';
 import { QuotationOrmEntity } from '../src/modules/odc/infrastructure/entities/quotation.orm-entity';
 import { QuotationTypeOrmRepository } from '../src/modules/odc/infrastructure/repositories/quotation.typeorm.repository';
@@ -170,9 +171,9 @@ describe('R3: quotation ownership', () => {
       { id: order.id! },
       { status: 'PENDIENTE_ADMIN' },
     );
-    await expect(upload(storage)).rejects.toMatchObject({
-      name: 'InvalidStatusTransitionError',
-    });
+    await expect(upload(storage)).rejects.toBeInstanceOf(
+      InvalidStatusTransitionError,
+    );
     expect(storage.upload).not.toHaveBeenCalled();
   });
 });
