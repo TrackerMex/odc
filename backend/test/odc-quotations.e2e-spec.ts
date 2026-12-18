@@ -1,0 +1,144 @@
+import { PurchaseOrderLineItemOrmEntity } from '../src/modules/odc/infrastructure/entities/purchase-order-line-item.orm-entity';
+import { QuotationOrmEntity } from '../src/modules/odc/infrastructure/entities/quotation.orm-entity';
+import { QuotationTypeOrmRepository } from '../src/modules/odc/infrastructure/repositories/quotation.typeorm.repository';
+import { UploadQuotationUseCase } from '../src/modules/odc/application/use-cases/upload-quotation.usecase';
+import 'reflect-metadata';
+import { randomUUID } from 'node:crypto';
+import { DataSource } from 'typeorm';
+import { PurchaseOrder } from '../src/modules/odc/domain/entities/purchase-order.entity';
+import { OdcStatusHistoryEntry } from '../src/modules/odc/domain/entities/odc-status-history-entry.entity';
+import { OdcFileUploadOrmEntity } from '../src/modules/odc/infrastructure/entities/odc-file-upload.orm-entity';
+import { OdcStatusHistoryOrmEntity } from '../src/modules/odc/infrastructure/entities/odc-status-history.orm-entity';
+import { PurchaseOrderOrmEntity } from '../src/modules/odc/infrastructure/entities/purchase-order.orm-entity';
+import { PurchaseOrderTypeOrmRepository } from '../src/modules/odc/infrastructure/repositories/purchase-order.typeorm.repository';
+import { UserOrmEntity } from '../src/modules/users/infrastructure/entities/user.orm-entity';
+import { UploadFileInput } from '../src/modules/files/domain/services/file-storage.service';
+
+const schema = `odc_test_${randomUUID().replaceAll('-', '')}`;
+const actor = { userId: randomUUID(), role: 'DIRECTOR_OPS' as const };
+const sources: DataSource[] = [];
+let repos: PurchaseOrderTypeOrmRepository[];
+let order: PurchaseOrder;
+let schemaCreated = false;
+beforeAll(async () => {
+  const url = process.env.ODC_TEST_DATABASE_URL;
+  if (!url) throw new Error('Use isolated verify-postgres-hardening.sh');
+  for (let index = 0; index < 2; index++) {
+    const source = new DataSource({
+      type: 'postgres',
+      url,
+      schema,
+      synchronize: false,
+      extra: { max: 2 },
+      entities: [
+        UserOrmEntity,
+        PurchaseOrderLineItemOrmEntity,
+        QuotationOrmEntity,
+        PurchaseOrderOrmEntity,
+        OdcStatusHistoryOrmEntity,
+        OdcFileUploadOrmEntity,
+      ],
+    });
+    sources.push(source);
+    await source.initialize();
+  }
+  await sources[0].query(`CREATE SCHEMA "${schema}"`);
+  schemaCreated = true;
+  await sources[0].synchronize();
+  repos = sources.map((s) => new PurchaseOrderTypeOrmRepository(s));
+  await sources[0].manager.save(UserOrmEntity, {
+    id: actor.userId,
+    role: actor.role,
+    email: 'recovery@test.invalid',
+    passwordHash: 'unused',
+    fullName: 'test',
+  });
+}, 30_000);
+afterAll(async () => {
+  if (schemaCreated) await sources[0].query(`DROP SCHEMA "${schema}" CASCADE`);
+  await Promise.all(
+    sources.filter((s) => s.isInitialized).map((s) => s.destroy()),
+  );
+});
+beforeEach(async () => {
+  const draft = PurchaseOrder.createDraft(
+    {
+      description: 'test',
+      quantity: 1,
+      unit: 'pza',
+      unitPriceCents: 100,
+      supplier: 'test',
+    },
+    actor,
+  );
+  order = await repos[0].create(
+    draft.order,
+    new OdcStatusHistoryEntry(
+      null,
+      null,
+      null,
+      'BORRADOR',
+      actor.userId,
+      null,
+      null,
+    ),
+  );
+});
+function files() {
+  return {
+    getSignedUrl: jest.fn(),
+    upload: jest.fn((input: UploadFileInput) =>
+      Promise.resolve({
+        publicId: input.publicId!,
+        resourceType: 'image',
+        format: 'pdf',
+      }),
+    ),
+    deleteIfOwned: jest.fn().mockResolvedValue('deleted'),
+  };
+}
+const quotations = (index = 0) =>
+  new QuotationTypeOrmRepository(sources[index]);
+function upload(
+  storage = files(),
+  operationId: string = randomUUID(),
+  index = 0,
+  buffer = Buffer.from('%PDF-'),
+) {
+  return new UploadQuotationUseCase(
+    repos[index],
+    quotations(index),
+    storage,
+  ).execute(order.id!, actor, {
+    operationId,
+    buffer,
+    mimeType: 'application/pdf',
+    name: '../Oferta.pdf',
+  });
+}
+describe('R1: multiple quotations on saved orders', () => {
+  it.each(['BORRADOR', 'RECHAZADA'] as const)(
+    'preserves historic amounts, items and history in %s',
+    async (status) => {
+      await sources[0].manager.update(
+        PurchaseOrderOrmEntity,
+        { id: order.id! },
+        { status, vatRateBps: 0, vatCents: 0, totalCents: 100 },
+      );
+      const before = await repos[0].findById(order.id!);
+      const list = () => quotations(1).list(order.id!);
+      expect(await list()).toEqual([]);
+      const first = await upload();
+      expect(first).toEqual({ id: expect.any(String), name: 'Oferta.pdf' });
+      expect(await list()).toEqual([first]);
+      const second = await upload();
+      expect(second.id).not.toBe(first.id);
+      expect(await list()).toEqual([first, second]);
+      expect(await repos[1].findById(order.id!)).toEqual({
+        ...before,
+        version: 2,
+        updatedAt: expect.any(Date),
+      });
+    },
+  );
+});
