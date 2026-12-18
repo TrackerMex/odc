@@ -153,3 +153,16 @@ it('R4: only OPS can request removal', async () => {
   await remove().set('Cookie', cookie('DIRECTOR_GENERAL')).expect(403);
   await remove().set('Cookie', cookie()).expect(204);
 });
+it('R1: preserves readable UTF-8 filenames from browsers', async () => {
+  await post().attach('file', pdf, 'Cotización Peña.pdf').expect(201);
+  expect(execute).toHaveBeenCalledWith(
+    id,
+    { userId, role: 'DIRECTOR_OPS' },
+    {
+      operationId,
+      buffer: pdf,
+      mimeType: 'application/pdf',
+      name: 'Cotización Peña.pdf',
+    },
+  );
+});
