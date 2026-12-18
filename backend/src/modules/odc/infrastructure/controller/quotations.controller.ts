@@ -37,7 +37,7 @@ export class QuotationsController {
   ) {}
   @Post()
   @Roles('DIRECTOR_OPS')
-  @UseInterceptors(OdcUploadInterceptor(['operationId']))
+  @UseInterceptors(OdcUploadInterceptor(['operationId'], 'utf8'))
   async add(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UploadQuotationDto,
