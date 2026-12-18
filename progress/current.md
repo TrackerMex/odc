@@ -24,6 +24,8 @@ plan:
 estado: in_progress
 agentes lanzados:
   - 2026-12-18 impl-44-backend (Codex exec, sin sandbox con aprobación del humano)
+  - 2026-12-18 16:02 backend verificado. Contrato en progress/impl_odc-quotation-attachments-backend.md.
+siguiente: implementer frontend de R6, luego reviewer.
 bloqueos: —
 ```
 

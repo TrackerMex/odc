@@ -1101,3 +1101,7 @@ build/tests/init: investigación con escenario real y sincronización del runtim
 - El usuario aprobó por chat agregar y retirar cotizaciones en ODC rechazadas antes de reenviarlas. Se ajustaron requisitos, diseño, tareas y criterios para borradores y rechazadas propias.
 - La casilla de aprobación en requirements permanece sin marcar: el gate de `AGENTS.md` exige marca humana antes de implementar. No se inició código ni se cambió el estado a in_progress.
 - `init.sh` inicial y de cierre terminaron verdes: builds, 34 pruebas tooling, 954 backend, 707 frontend y lint. Docker Desktop no estaba activo; no se realizaron migraciones ni pruebas PostgreSQL aisladas.
+
+## 2026-12-18 — Backend de odc-quotation-attachments (#44)
+
+15:52–16:02, rama `feat/odc-quotation-attachments`. Ciclos TDD de asociación, multipart, permisos, retirada, recuperación, DTO y migración 042. Verificación inicial y final en verde. Pasaron 76 pruebas e2e de ODC en PostgreSQL 16 aislado. Contenedor detenido. Contrato y evidencia en `progress/impl_odc-quotation-attachments-backend.md`. Continúan frontend de R6 y revisión.
