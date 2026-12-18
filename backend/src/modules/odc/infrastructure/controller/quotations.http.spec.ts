@@ -1,3 +1,6 @@
+import { GetQuotationsUseCase } from '../../application/use-cases/get-quotations.usecase';
+import { GetOdcUseCase } from '../../application/use-cases/get-odc.usecase';
+import { ODC_STATUSES } from '../../domain/entities/purchase-order.entity';
 import { INestApplication } from '@nestjs/common';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
@@ -16,12 +19,21 @@ const path = `/api/odcs/${id}/quotations`;
 const pdf = Buffer.from('%PDF-');
 const result = { id: randomUUID(), name: 'file.pdf' };
 const execute = jest.fn().mockResolvedValue(result);
+const findById = jest.fn(),
+  list = jest.fn().mockResolvedValue([result]),
+  reference = jest.fn(),
+  getSignedUrl = jest.fn().mockResolvedValue('https://example.org/signed');
 let app: INestApplication, server: Server, jwt: JwtService;
 beforeAll(async () => {
   const module = await Test.createTestingModule({
     imports: [JwtModule.register({ secret: 'quotations-tests' })],
     controllers: [QuotationsController],
     providers: [
+      GetQuotationsUseCase,
+      GetOdcUseCase,
+      { provide: 'PurchaseOrderRepository', useValue: { findById } },
+      { provide: 'QuotationRepository', useValue: { list, reference } },
+      { provide: 'FileStorageService', useValue: { getSignedUrl } },
       JwtAuthGuard,
       RolesGuard,
       { provide: UploadQuotationUseCase, useValue: { execute } },
@@ -87,4 +99,49 @@ describe('R2: quotation multipart boundary', () => {
       .expect(400);
     expect(execute).not.toHaveBeenCalled();
   });
+});
+describe('R3: authenticated quotation visibility and delivery', () => {
+  const file = path + '/' + result.id + '/file';
+  it('requires a session and enforces OPS writes', async () => {
+    await request(server).get(path).expect(401);
+    await request(server).get(file).expect(401);
+    await request(server).post(path).expect(401);
+    await request(server)
+      .post(path)
+      .set('Cookie', cookie('ADMINISTRACION'))
+      .expect(403);
+    expect(execute).not.toHaveBeenCalled();
+  });
+  it.each(['DIRECTOR_OPS', 'ADMINISTRACION', 'DIRECTOR_GENERAL'])(
+    'checks visibility before signing for %s',
+    async (role) => {
+      const get = (url: string) =>
+        request(server).get(url).set('Cookie', cookie(role));
+      findById.mockResolvedValue(null);
+      await get(path).expect(404);
+      findById.mockResolvedValue({
+        createdById: randomUUID(),
+        status: 'BORRADOR',
+      });
+      await get(path).expect(403);
+      await get(file).expect(403);
+      expect(reference).not.toHaveBeenCalled();
+      expect(list).not.toHaveBeenCalled();
+      for (const status of ODC_STATUSES) {
+        findById.mockResolvedValue({
+          createdById: status === 'BORRADOR' ? userId : randomUUID(),
+          status,
+        });
+        await get(path).expect(200, [result]);
+        reference.mockResolvedValue(null);
+        await get(file).expect(404);
+        reference.mockResolvedValue('cloudinary:v1:image:pdf:private');
+        await get(file)
+          .expect(302)
+          .expect('Location', 'https://example.org/signed');
+        expect(reference).toHaveBeenCalledWith(id, result.id);
+      }
+      expect(getSignedUrl).toHaveBeenCalledTimes(ODC_STATUSES.length);
+    },
+  );
 });

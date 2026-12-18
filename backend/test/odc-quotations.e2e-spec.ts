@@ -142,3 +142,37 @@ describe('R1: multiple quotations on saved orders', () => {
     },
   );
 });
+describe('R3: quotation ownership', () => {
+  it('scopes file lookup to its order and denies other writers', async () => {
+    const saved = await upload();
+    expect(await quotations().reference(randomUUID(), saved.id)).toBeNull();
+    expect(await quotations().reference(order.id!, saved.id)).toContain(
+      'cloudinary:v1:',
+    );
+    const storage = files();
+    const add = new UploadQuotationUseCase(repos[0], quotations(), storage);
+    for (const viewer of [
+      { ...actor, userId: randomUUID() },
+      { ...actor, role: 'ADMINISTRACION' as const },
+      { ...actor, role: 'DIRECTOR_GENERAL' as const },
+    ]) {
+      await expect(
+        add.execute(order.id!, viewer, {
+          operationId: randomUUID(),
+          buffer: Buffer.from('%PDF-'),
+          mimeType: 'application/pdf',
+          name: 'a.pdf',
+        }),
+      ).rejects.toMatchObject({ name: 'OdcAccessDeniedError' });
+    }
+    await sources[0].manager.update(
+      PurchaseOrderOrmEntity,
+      { id: order.id! },
+      { status: 'PENDIENTE_ADMIN' },
+    );
+    await expect(upload(storage)).rejects.toMatchObject({
+      name: 'InvalidStatusTransitionError',
+    });
+    expect(storage.upload).not.toHaveBeenCalled();
+  });
+});
