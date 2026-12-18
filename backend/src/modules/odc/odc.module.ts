@@ -1,3 +1,4 @@
+import { RemoveQuotationUseCase } from './application/use-cases/remove-quotation.usecase';
 import { GetQuotationsUseCase } from './application/use-cases/get-quotations.usecase';
 import { QuotationsController } from './infrastructure/controller/quotations.controller';
 import { QuotationOrmEntity } from './infrastructure/entities/quotation.orm-entity';
@@ -46,6 +47,7 @@ import { PurchaseOrderTypeOrmRepository } from './infrastructure/repositories/pu
   controllers: [OdcController, QuotationsController],
   providers: [
     UploadQuotationUseCase,
+    RemoveQuotationUseCase,
     GetQuotationsUseCase,
     { provide: 'QuotationRepository', useClass: QuotationTypeOrmRepository },
     FileUploadRecoveryWorker,

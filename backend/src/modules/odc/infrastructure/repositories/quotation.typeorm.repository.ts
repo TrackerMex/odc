@@ -1,3 +1,4 @@
+import { parseFileReference } from '../../../files/domain/services/file-storage.service';
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
@@ -69,6 +70,35 @@ export class QuotationTypeOrmRepository implements QuotationRepository {
         ticketId: ticket.id,
       });
       return { id, name };
+    });
+  }
+  remove(order: PurchaseOrder, id: string) {
+    return this.source.transaction(async (manager) => {
+      const orderId = order.id!;
+      const row = await manager.findOneBy(QuotationOrmEntity, { orderId, id });
+      if (!row) return null;
+      // Reuse the original ownership token. A worker can only see the retry after commit.
+      const job = await manager.update(
+        OdcFileUploadOrmEntity,
+        {
+          id: row.ticketId,
+          orderId,
+          field: 'quotation',
+          state: 'associated',
+          publicId: parseFileReference(row.reference).publicId,
+          uploadConfirmed: true,
+        },
+        { state: 'retry', nextAttemptAt: new Date() },
+      );
+      if (job.affected !== 1) throw new OdcConcurrentUpdateError();
+      await advanceVersion(manager, order);
+      const deleted = await manager.delete(QuotationOrmEntity, {
+        orderId,
+        id,
+        ticketId: row.ticketId,
+      });
+      if (deleted.affected !== 1) throw new OdcConcurrentUpdateError();
+      return row.ticketId;
     });
   }
 }

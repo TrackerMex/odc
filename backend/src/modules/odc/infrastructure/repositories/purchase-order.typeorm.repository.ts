@@ -1,3 +1,4 @@
+import { QuotationOrmEntity } from '../entities/quotation.orm-entity';
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import {
@@ -228,7 +229,10 @@ export class PurchaseOrderTypeOrmRepository implements PurchaseOrderRepository {
       const associated = await manager.exists(PurchaseOrderOrmEntity, {
         where: [{ invoiceFile: reference }, { paymentEvidenceFile: reference }],
       });
-      if (associated) {
+      if (
+        associated ||
+        (await manager.exists(QuotationOrmEntity, { where: { reference } }))
+      ) {
         await manager.update(
           OdcFileUploadOrmEntity,
           { id },

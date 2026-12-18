@@ -1,6 +1,9 @@
+import { RemoveQuotationUseCase } from '../../application/use-cases/remove-quotation.usecase';
 import { GetQuotationsUseCase } from '../../application/use-cases/get-quotations.usecase';
 import {
   Body,
+  Delete,
+  HttpCode,
   Get,
   Redirect,
   Header,
@@ -28,6 +31,7 @@ import {
 @Controller('odcs/:id/quotations')
 export class QuotationsController {
   constructor(
+    private readonly removeQuotation: RemoveQuotationUseCase,
     private readonly read: GetQuotationsUseCase,
     private readonly upload: UploadQuotationUseCase,
   ) {}
@@ -75,6 +79,20 @@ export class QuotationsController {
         url: await this.read.file(id, quotationId, actorFrom(request)),
         statusCode: 302,
       };
+    } catch (error) {
+      rethrowDomainError(error);
+    }
+  }
+  @Delete(':quotationId')
+  @Roles('DIRECTOR_OPS')
+  @HttpCode(204)
+  async remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('quotationId', ParseUUIDPipe) quotationId: string,
+    @Req() request: RequestWithSession,
+  ) {
+    try {
+      await this.removeQuotation.execute(id, quotationId, actorFrom(request));
     } catch (error) {
       rethrowDomainError(error);
     }
