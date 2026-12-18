@@ -1,3 +1,5 @@
+import { SubmitOdcUseCase } from '../src/modules/odc/application/use-cases/submit-odc.usecase';
+import { OdcConcurrentUpdateError } from '../src/modules/odc/domain/errors/odc-concurrent-update.error';
 import { RemoveQuotationUseCase } from '../src/modules/odc/application/use-cases/remove-quotation.usecase';
 import { FileUploadRecoveryWorker } from '../src/modules/odc/infrastructure/file-upload-recovery.worker';
 import { InvalidStatusTransitionError } from '../src/modules/odc/domain/errors/invalid-status-transition.error';
@@ -247,4 +249,122 @@ describe('R4: atomic removal and durable cleanup', () => {
       row.reference,
     );
   });
+});
+describe('R5: recovery, replay and concurrent writes', () => {
+  it('replays an uncertain commit without another upload and rejects changed content or removed operations', async () => {
+    const storage = files(),
+      key = randomUUID(),
+      repo = quotations();
+    const associate = repo.associate.bind(repo);
+    jest.spyOn(repo, 'associate').mockImplementation(async (...args) => {
+      await associate(...args);
+      throw new Error('lost response');
+    });
+    await expect(
+      new UploadQuotationUseCase(repos[0], repo, storage).execute(
+        order.id!,
+        actor,
+        {
+          operationId: key,
+          buffer: Buffer.from('%PDF-'),
+          name: 'Oferta.pdf',
+          mimeType: 'application/pdf',
+        },
+      ),
+    ).rejects.toThrow('lost response');
+    const [saved] = await quotations(1).list(order.id!);
+    expect(await upload(storage, key, 1)).toEqual(saved);
+    await expect(
+      upload(storage, key, 1, Buffer.from('%PDF-other')),
+    ).rejects.toBeInstanceOf(OdcConcurrentUpdateError);
+    expect(storage.deleteIfOwned).not.toHaveBeenCalled();
+    await new RemoveQuotationUseCase(repos[1], quotations(1), storage).execute(
+      order.id!,
+      saved.id,
+      actor,
+    );
+    await expect(upload(storage, key)).rejects.toBeInstanceOf(
+      OdcConcurrentUpdateError,
+    );
+    expect(storage.upload).toHaveBeenCalledTimes(1);
+  });
+  it('persists before upload, retries a failed selection and fences abandoned attempts after restart', async () => {
+    const first = await upload(),
+      storage = files(),
+      key = randomUUID();
+    storage.upload.mockImplementationOnce(async (input) => {
+      const job = await sources[1].manager.findOneByOrFail(
+        OdcFileUploadOrmEntity,
+        { id: input.uploadToken },
+      );
+      expect(job).toMatchObject({
+        state: 'pending',
+        operationId: key,
+        actorId: actor.userId,
+      });
+      throw new Error('offline');
+    });
+    storage.deleteIfOwned.mockResolvedValueOnce('missing');
+    await expect(upload(storage, key)).rejects.toThrow('offline');
+    expect(await quotations().list(order.id!)).toEqual([first]);
+    const next = await upload(storage, key, 1);
+    expect(await quotations().list(order.id!)).toEqual([first, next]);
+    const abandoned = await quotations().prepare(
+      (await repos[0].findById(order.id!))!,
+      randomUUID(),
+      'a'.repeat(64),
+      'odc/test/quotations',
+    );
+    if (!('ticket' in abandoned)) throw new Error('ticket expected');
+    const { ticket } = abandoned;
+    await sources[0].manager.update(OdcFileUploadOrmEntity, ticket.id, {
+      nextAttemptAt: new Date(0),
+    });
+    await new FileUploadRecoveryWorker(repos[1], storage).run();
+    expect(storage.deleteIfOwned).toHaveBeenCalledWith({
+      publicId: ticket.publicId,
+      uploadToken: ticket.id,
+    });
+    await expect(
+      quotations().associate(
+        (await repos[0].findById(order.id!))!,
+        ticket,
+        'late',
+        ticket.publicId,
+      ),
+    ).rejects.toBeInstanceOf(OdcConcurrentUpdateError);
+  });
+  it.each(['upload', 'submit', 'edit', 'resubmit'] as const)(
+    'rejects a stale upload racing %s and only cleans its object',
+    async (race) => {
+      const first = await upload();
+      if (race === 'resubmit')
+        await sources[0].manager.update(PurchaseOrderOrmEntity, order.id!, {
+          status: 'RECHAZADA',
+        });
+      const storage = files(),
+        key = randomUUID();
+      storage.upload.mockImplementationOnce(async (input) => {
+        await expect(upload(files(), key, 1)).rejects.toBeInstanceOf(
+          OdcConcurrentUpdateError,
+        );
+        if (race === 'upload') await upload(files(), randomUUID(), 1);
+        else if (race === 'edit')
+          await repos[1].update((await repos[1].findById(order.id!))!);
+        else await new SubmitOdcUseCase(repos[1]).execute(order.id!, actor);
+        return {
+          publicId: input.publicId!,
+          resourceType: 'image',
+          format: 'pdf',
+        };
+      });
+      await expect(upload(storage, key)).rejects.toBeInstanceOf(
+        OdcConcurrentUpdateError,
+      );
+      expect(storage.deleteIfOwned).toHaveBeenCalledTimes(1);
+      const saved = await quotations().list(order.id!);
+      expect(saved[0]).toEqual(first);
+      expect(saved).toHaveLength(race === 'upload' ? 2 : 1);
+    },
+  );
 });
