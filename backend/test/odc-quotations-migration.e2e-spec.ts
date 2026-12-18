@@ -66,18 +66,20 @@ describe('R7: quotation migration after VAT', () => {
  ('${randomUUID()}','${orderId}',3,'invoiceFile','invoice',now()),('${randomUUID()}','${orderId}',3,'paymentEvidenceFile','receipt',now());`);
   });
   async function snapshot() {
-    return Promise.all(
-      [
-        'purchase_orders',
-        'purchase_order_items',
-        'odc_status_history',
-        'odc_file_uploads',
-      ].map((table) =>
-        rows(
+    const data: unknown[][] = [];
+    for (const table of [
+      'purchase_orders',
+      'purchase_order_items',
+      'odc_status_history',
+      'odc_file_uploads',
+    ]) {
+      data.push(
+        await rows(
           `SELECT jsonb_strip_nulls(to_jsonb(t)) AS row FROM ${table} t ORDER BY 1`,
         ),
-      ),
-    );
+      );
+    }
+    return data;
   }
   it('preserves all old data and starts empty', async () => {
     const before = await snapshot();
