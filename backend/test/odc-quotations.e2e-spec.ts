@@ -1,3 +1,7 @@
+import {
+  toOdcResponse,
+  toOdcPageResponse,
+} from '../src/modules/odc/infrastructure/mappers/odc-response.mapper';
 import { SubmitOdcUseCase } from '../src/modules/odc/application/use-cases/submit-odc.usecase';
 import { OdcConcurrentUpdateError } from '../src/modules/odc/domain/errors/odc-concurrent-update.error';
 import { RemoveQuotationUseCase } from '../src/modules/odc/application/use-cases/remove-quotation.usecase';
@@ -142,6 +146,7 @@ describe('R1: multiple quotations on saved orders', () => {
       expect(await repos[1].findById(order.id!)).toEqual({
         ...before,
         version: 2,
+        quotations: [first, second],
         updatedAt: expect.any(Date),
       });
     },
@@ -367,4 +372,27 @@ describe('R5: recovery, replay and concurrent writes', () => {
       expect(saved).toHaveLength(race === 'upload' ? 2 : 1);
     },
   );
+});
+describe('R6: safe quotation DTOs', () => {
+  it('returns empty and populated arrays in detail, pages and submit responses', async () => {
+    expect(toOdcResponse(order).quotations).toEqual([]);
+    const saved = [await upload(), await upload()];
+    const submitted = await new SubmitOdcUseCase(repos[0]).execute(
+      order.id!,
+      actor,
+    );
+    const page = toOdcPageResponse(
+      await repos[1].findAll({ viewer: actor }, 1, 100),
+    );
+    for (const dto of [
+      toOdcResponse(submitted),
+      toOdcResponse((await repos[1].findById(order.id!))!),
+      page.items.find((item) => item.id === order.id)!,
+    ]) {
+      expect(dto.quotations).toEqual(saved);
+      expect(JSON.stringify(dto)).not.toMatch(
+        /cloudinary|publicId|ticketId|operationId|digest|uploadToken/,
+      );
+    }
+  });
 });
