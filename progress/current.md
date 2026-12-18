@@ -25,7 +25,9 @@ estado: in_progress
 agentes lanzados:
   - 2026-12-18 impl-44-backend (Codex exec, sin sandbox con aprobación del humano)
   - 2026-12-18 16:02 backend verificado. Contrato en progress/impl_odc-quotation-attachments-backend.md.
-siguiente: implementer frontend de R6, luego reviewer.
+  - 16:05 frontend R6 iniciado. Init verde, pruebas de formulario y revisión antes de integrar API y validar en Chrome.
+  - 16:08 R6 rojo 874d7d6 y 6b6ffc8, 12 casos verdes tras integrar API y controles. Verificación visual en curso.
+siguiente: reviewer C2–C6. Frontend R6 verificado a las 16:10, init verde y seis capturas en progress/impl_odc-quotation-attachments-frontend.md.
 bloqueos: —
 ```
 
