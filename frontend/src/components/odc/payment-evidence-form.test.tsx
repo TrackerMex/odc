@@ -30,6 +30,7 @@ function paidOdc(): Odc {
     observations: null,
     createdAt: '2026-07-22T12:00:00.000Z',
     updatedAt: '2026-07-22T12:00:00.000Z',
+    quotations: [],
     history: [],
   }
 }
