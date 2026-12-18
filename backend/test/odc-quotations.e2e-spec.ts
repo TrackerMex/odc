@@ -283,10 +283,8 @@ describe('R5: recovery, replay and concurrent writes', () => {
     const storage = files(),
       key = randomUUID(),
       repo = quotations();
-    const associate: QuotationTypeOrmRepository['associate'] =
-      repo.associate.bind(repo);
     jest.spyOn(repo, 'associate').mockImplementation(async (...args) => {
-      await associate(...args);
+      await quotations(1).associate(...args);
       throw new Error('lost response');
     });
     await expect(
