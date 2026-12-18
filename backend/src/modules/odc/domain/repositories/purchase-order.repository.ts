@@ -108,7 +108,7 @@ export interface FileUploadTicket {
   orderId: string;
   expectedVersion: number;
   publicId: string;
-  field: UploadField;
+  field: UploadField | 'quotation';
   uploadConfirmed: boolean;
 }
 export interface FileRecoveryOptions {
@@ -135,7 +135,7 @@ export interface PurchaseOrderRepository {
   ): Promise<PurchaseOrder>;
   prepareFileUpload(
     order: PurchaseOrder,
-    field: UploadField,
+    field: FileUploadTicket['field'],
     folder: string,
   ): Promise<FileUploadTicket>;
   claimFileRecovery(

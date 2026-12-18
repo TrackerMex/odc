@@ -17,7 +17,7 @@ export class OdcFileUploadOrmEntity {
   @PrimaryColumn({ type: 'uuid' }) id: string;
   @Column({ type: 'uuid' }) orderId: string;
   @Column({ type: 'int' }) expectedVersion: number;
-  @Column({ type: 'varchar' }) field: UploadField;
+  @Column({ type: 'varchar' }) field: UploadField | 'quotation';
   @Column({ type: 'varchar', unique: true }) publicId: string;
   @Column({ type: 'varchar', default: 'pending' }) state:
     'pending' | 'cleaning' | 'retry' | 'associated' | 'done' | 'protected';

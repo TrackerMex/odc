@@ -36,7 +36,6 @@ import {
   OdcViewer,
   PurchaseOrderRepository,
   FileUploadTicket,
-  UploadField,
   FileRecoveryOptions,
   FileRecoveryOutcome,
 } from '../../domain/repositories/purchase-order.repository';
@@ -126,6 +125,7 @@ export class PurchaseOrderTypeOrmRepository implements PurchaseOrderRepository {
           job.orderId !== order.id ||
           job.expectedVersion !== order.version ||
           job.publicId !== uploadTicket.publicId ||
+          job.field === 'quotation' ||
           job.field !== uploadTicket.field ||
           !order[job.field] ||
           parseFileReference(order[job.field]!).publicId !== job.publicId
@@ -179,7 +179,7 @@ export class PurchaseOrderTypeOrmRepository implements PurchaseOrderRepository {
 
   async prepareFileUpload(
     order: PurchaseOrder,
-    field: UploadField,
+    field: FileUploadTicket['field'],
     folder: string,
   ): Promise<FileUploadTicket> {
     if (!order.id) throw new Error('Upload requires a persisted order');
