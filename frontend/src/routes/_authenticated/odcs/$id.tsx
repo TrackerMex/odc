@@ -14,7 +14,7 @@ import {
   uploadPaymentEvidence,
 } from '@/lib/api'
 import type { Odc } from '@/lib/odc'
-import type { SessionUser } from '@/lib/session'
+import { canEditOdc } from '@/lib/odc'
 import { useAuthenticatedUser } from '@/lib/use-authenticated-user'
 import { OdcDetail } from '@/components/odc/odc-detail'
 import { OdcForm } from '@/components/odc/odc-form'
@@ -26,16 +26,7 @@ import { UploadInvoiceForm } from '@/components/odc/upload-invoice-form'
 import { OdcPageError, OdcPagePending } from '@/components/odc/odc-page-state'
 import { buttonVariants } from '@/components/ui/button'
 
-export function canEditOdc(
-  user: Pick<SessionUser, 'id' | 'role'>,
-  odc: Pick<Odc, 'createdById' | 'status'>,
-): boolean {
-  return (
-    user.role === 'DIRECTOR_OPS' &&
-    user.id === odc.createdById &&
-    (odc.status === 'BORRADOR' || odc.status === 'RECHAZADA')
-  )
-}
+export { canEditOdc }
 
 export async function loadOdcDetail(id: string) {
   const [odc, suppliers] = await Promise.all([getOdc(id), listSuppliers()])
@@ -121,13 +112,13 @@ function OdcDetailPage() {
           <section className="mt-8" aria-labelledby="edit-odc-title">
             <div className="mb-5">
               <p className="text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
-                Corrección solicitada
+                {odc.status === 'BORRADOR' ? 'Borrador' : 'Corrección solicitada'}
               </p>
               <h2
                 id="edit-odc-title"
                 className="mt-2 text-2xl font-semibold tracking-tight"
               >
-                Editar y reenviar
+                {odc.status === 'BORRADOR' ? 'Editar y enviar' : 'Editar y reenviar'}
               </h2>
             </div>
             <OdcForm

@@ -1,3 +1,4 @@
+import type { SessionUser } from './session'
 import { z } from 'zod'
 
 export const ODC_STATUSES = [
@@ -46,7 +47,24 @@ export interface OdcLineItem {
   unitPriceCents: number
 }
 
+export function canEditOdc(
+  user: Pick<SessionUser, 'id' | 'role'>,
+  odc: Pick<Odc, 'createdById' | 'status'>,
+): boolean {
+  return (
+    user.role === 'DIRECTOR_OPS' &&
+    user.id === odc.createdById &&
+    (odc.status === 'BORRADOR' || odc.status === 'RECHAZADA')
+  )
+}
+
+export interface Quotation {
+  id: string
+  name: string
+}
+
 export interface Odc {
+  quotations: Quotation[]
   id: string | null
   odcNumber: string | null
   status: OdcStatus
