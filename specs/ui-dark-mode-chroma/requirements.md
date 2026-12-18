@@ -188,6 +188,12 @@ en dark. Valores actuales relevantes: `:root --primary` → `s = 0.0736 / 0.3462
 - Sustituir el conversor oklch del test por una dependencia de color, o verificar
   el contraste con un navegador headless: descartados en la 23 y aquí también.
 
+## Enmiendas posteriores a la aprobación
+
+| Fecha | Requisito | Cambio | Autoriza |
+|---|---|---|---|
+| 2026-11-30 | R1, R2 | [[../redesign-theme-tokens/requirements\|redesign-theme-tokens]] (feature 46) hace acromático `--primary` (`oklch(0.1913 0 0)` en claro, `oklch(0.9606 0.0027 106.45)` en oscuro). Con `s ≈ 0` en `:root`, el suelo del 85% de R2 para `--primary` se vuelve trivial: se sigue comprobando, pero ya no restringe nada. Para `--accent-action` sigue siendo efectivo. El techo `SATURATION_CEILING = 0.2126` de R1 se **conserva congelado** como constante, igual que las exenciones de R1 y la tolerancia de gamut de R5, aunque ya no exista un primario navy que lo motive. R3–R11 no cambian. | Humano, 2026-11-30 (decisión D1 de la feature 46) |
+
 ## Aprobación
 
 - [X] Aprobado por humano (fecha: 2026-08-11) ← gate obligatorio antes de implementar

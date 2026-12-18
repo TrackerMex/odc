@@ -36,107 +36,152 @@ qué se enmendó y por qué.
 
 ## 1. Color
 
-Paleta semántica navy + verde pagado + rojo excepción sobre neutros fríos. Convertida a
-`oklch` para encajar con los tokens ya existentes en `frontend/src/styles.css`.
+Paleta monocroma cálida (rediseño 2026, feature 46 `redesign-theme-tokens`): tinta casi
+negra sobre neutros cálidos con hue ≈106.5 y saturación `s = C/L ≤ 0.02`. El color queda
+reservado a los estados de la orden y a las señales (`--destructive`, `--accent-action`,
+`--inverse-positive`, `--inverse-negative`). Los valores `oklch` son los que se escriben en
+`frontend/src/styles.css`; los hex son la referencia del rediseño en claro y la
+equivalencia aproximada en oscuro. Fuente normativa:
+`specs/redesign-theme-tokens/requirements.md` §"Tabla normativa de valores".
 
-### Tokens base (light)
+### Tokens semánticos y roles
 
-| Token | oklch | hex origen | Rol |
-|---|---|---|---|
-| `--primary` | `oklch(0.3462 0.0736 256.04)` | `#1E3A5F` | Acción primaria, ring de foco, texto de énfasis |
-| `--primary-foreground` | `oklch(0.985 0 0)` | `#FFFFFF` | Texto sobre primary |
-| `--secondary` | `oklch(0.9632 0.0034 247.86)` | `#F1F3F5` | Superficie secundaria neutra |
-| `--accent-action` | `oklch(0.5081 0.1049 165.61)` | `#047857` | **Solo** confirmación de pago/cierre. No es el color de todos los CTA |
-| `--accent-action-foreground` | `oklch(0.985 0 0)` | `#FFFFFF` | Texto sobre accent-action |
-| `--background` | `oklch(0.9842 0.0034 247.86)` | `#F8FAFC` | Fondo de app |
-| `--card` | `oklch(1 0 0)` | `#FFFFFF` | Superficie de tarjeta (contraste contra el fondo, no igual) |
-| `--foreground` | `oklch(0.2077 0.0398 265.75)` | `#0F172A` | Texto principal |
-| `--muted-foreground` | `oklch(0.5544 0.0407 257.42)` | `#64748B` | Metadatos, ayudas |
-| `--border` | `oklch(0.9268 0.0063 255.48)` | `#E4E7EB` | Bordes y divisiones |
-| `--destructive` | `oklch(0.5771 0.2152 27.33)` | `#DC2626` | Rechazo, error |
-| `--ring` | `oklch(0.3462 0.0736 256.04)` | `#1E3A5F` | Anillo de foco |
+| Token | Claro (hex) | `:root` | Oscuro (≈hex) | `.dark` | Rol |
+|---|---|---|---|---|---|
+| `--canvas` | `#E6E6E4` | `oklch(0.9244 0.0027 106.45)` | `#0B0B0B` | `oklch(0.1496 0 0)` | Lienzo detrás del contenedor de la app |
+| `--background` | `#F6F6F5` | `oklch(0.9729 0.0013 106.42)` | `#121211` | `oklch(0.1818 0.0020 106.60)` | Fondo de app |
+| `--foreground` | `#141414` | `oklch(0.1913 0 0)` | `#F2F2F0` | `oklch(0.9606 0.0027 106.45)` | Texto principal (tinta) |
+| `--card` / `--popover` | `#FFFFFF` | `oklch(1 0 0)` | `#1C1C1B` | `oklch(0.2261 0.0019 106.55)` | Tarjeta y popover (contrasta con el fondo) |
+| `--card-foreground` / `--popover-foreground` | `#141414` | `oklch(0.1913 0 0)` | `#F2F2F0` | `oklch(0.9606 0.0027 106.45)` | Texto sobre tarjeta |
+| `--primary` | `#141414` | `oklch(0.1913 0 0)` | `#F2F2F0` | `oklch(0.9606 0.0027 106.45)` | Acción primaria en tinta |
+| `--primary-foreground` | `#FFFFFF` | `oklch(1 0 0)` | `#141414` | `oklch(0.1913 0 0)` | Texto sobre primary |
+| `--secondary` / `--muted` | `#F6F6F5` | `oklch(0.9729 0.0013 106.42)` | `#242423` | `oklch(0.2599 0.0018 106.53)` | Superficie secundaria neutra |
+| `--secondary-foreground` | `#141414` | `oklch(0.1913 0 0)` | `#F2F2F0` | `oklch(0.9606 0.0027 106.45)` | Texto sobre secondary |
+| `--muted-foreground` | `#6B6B69` | `oklch(0.5272 0.0031 106.50)` | `#A3A3A0` | `oklch(0.7146 0.0043 106.51)` | Metadatos, ayudas |
+| `--accent` | `#E9E9E6` | `oklch(0.9332 0.0040 106.48)` | `#2B2B2A` | `oklch(0.2887 0.0018 106.51)` | Hover y selección neutra |
+| `--accent-foreground` | `#141414` | `oklch(0.1913 0 0)` | `#F2F2F0` | `oklch(0.9606 0.0027 106.45)` | Texto sobre accent |
+| `--accent-action` | `#1A6638` | `oklch(0.4526 0.1042 152.37)` | `#58D484` | `oklch(0.7800 0.1600 152.37)` | **Solo** confirmación de pago/cierre. Mismo verde que "Completada" (D3) |
+| `--accent-action-foreground` | `#FFFFFF` | `oklch(1 0 0)` | `#141414` | `oklch(0.1913 0 0)` | Texto sobre accent-action |
+| `--destructive` | `#AE231B` | `oklch(0.4894 0.1760 28.84)` | `#FF8A80` | `oklch(0.7594 0.1435 26.08)` | Rechazo, error, alerta. Mismo rojo que "Rechazada" (D4) |
+| `--border` | `#ECECE9` | `oklch(0.9422 0.0040 106.48)` | `#2E2E2D` | `oklch(0.3008 0.0018 106.51)` | Separadores decorativos |
+| `--input` | `#8A8A87` | `oklch(0.6325 0.0044 106.53)` | `#767674` | `oklch(0.5652 0.0030 106.50)` | Borde de controles, ≥ 3:1 siempre (D6) |
+| `--ring` | `#141414` | `oklch(0.1913 0 0)` | `#F2F2F0` | `oklch(0.9606 0.0027 106.45)` | Anillo de foco (alias de primary) |
+| `--sidebar` | `#F6F6F5` | `oklch(0.9729 0.0013 106.42)` | `#121211` | `oklch(0.1818 0.0020 106.60)` | Fondo del sidebar |
+| `--sidebar-foreground` / `--sidebar-accent-foreground` | `#141414` | `oklch(0.1913 0 0)` | `#F2F2F0` | `oklch(0.9606 0.0027 106.45)` | Texto del sidebar |
+| `--sidebar-primary` / `--sidebar-ring` | `#141414` | `oklch(0.1913 0 0)` | `#F2F2F0` | `oklch(0.9606 0.0027 106.45)` | Acción y foco del sidebar |
+| `--sidebar-primary-foreground` | `#FFFFFF` | `oklch(1 0 0)` | `#141414` | `oklch(0.1913 0 0)` | Texto sobre sidebar-primary |
+| `--sidebar-accent` | `#E9E9E6` | `oklch(0.9332 0.0040 106.48)` | `#2B2B2A` | `oklch(0.2887 0.0018 106.51)` | Hover del sidebar |
+| `--sidebar-border` | `#ECECE9` | `oklch(0.9422 0.0040 106.48)` | `#2E2E2D` | `oklch(0.3008 0.0018 106.51)` | Separadores del sidebar |
 
-Cambio clave frente al estado actual: hoy `--background` y `--card` son ambos
-`oklch(1 0 0)` y `--primary` es gris `oklch(0.205 0 0)`. Card sobre fondo idéntico +
-primary acromático es la causa mecánica de que la UI lea como shadcn sin tematizar.
+`--chart-1..5` no cambian: ya eran acromáticos y cumplen la regla monocroma.
 
-> **Enmienda 2026-08-10 (decisión humana).** `--accent-action` era `#059669`
-> (emerald-600), tomado de `colors.csv`. Da **3.77:1** con texto blanco, por debajo del
-> mínimo de 4.5:1 de §10. Se sustituye por `#047857` (emerald-700), que da **5.48:1** con
-> blanco. Efecto lateral deseado: es el mismo valor que `--status-done`, así que el botón
-> que confirma y el estado al que lleva comparten verde, y desaparece un verde
-> casi-duplicado del sistema. La alternativa descartada era conservar `#059669` con texto
-> navy (4.74:1): pasa el mínimo, pero rompe la convención de texto claro sobre superficie
-> de acción y se lee turbio.
+**`--input` frente al rediseño.** El `#E6E6E3` del rediseño da 1.25:1 sobre blanco. Se usa
+el mismo gris cálido oscurecido hasta superar 3:1 donde se apoya un control (decisión D6):
 
-> **Acotación 2026-08-11 (feature 24, `ui-dark-mode-chroma`, R7).** La identidad de valor
-> entre `--accent-action` y `--status-done` que fija la enmienda de arriba es **solo en
-> tema claro**. En `.dark` los dos tokens comparten el **hue** (`165.61`) pero **no** la
-> lightness, y eso es deliberado: `--accent-action` es una superficie de acción con texto
-> oscuro encima, mientras `--status-done` es texto de badge sobre una superficie oscura, a
-> la lightness común de las 8 badges. Forzar un único valor en oscuro obligaría a elegir
-> entre sacar `--status-done` de su familia de badges o restarle peso al botón de
-> confirmar. Siguen siendo **un verde en dos papeles**, no dos verdes: lo que los une es el
-> hue compartido en ambos temas, no el hex.
+| `--input` sobre | Claro (`#8A8A87`) | Oscuro (`#767674`) |
+|---|---|---|
+| `--card` / `--popover` | 3.46 | 3.75 |
+| `--background` / `--sidebar` | 3.20 | 4.12 |
+| `--secondary` / `--muted` | 3.20 | 3.41 |
 
-### Tokens de estado ODC (nuevos)
+Con `prefers-contrast: more`, `--border` y `--sidebar-border` toman el valor de `--input`
+de su tema, así que los separadores decorativos también llegan a 3:1.
 
-Hoy los colores de estado viven hardcodeados como clases Tailwind en
-`odc-status-badge.tsx`. Pasan a tokens semánticos para poder invertirlos en dark y
-auditarlos por contraste.
+### Superficie inversa (roles nuevos)
 
-| Estado | Token | Hue base | Foreground (light) |
-|---|---|---|---|
-| `BORRADOR` | `--status-draft` | slate `oklch(0.4455 0.0374 257.28)` | `#475569` |
-| `PENDIENTE_ADMIN` | `--status-pending` | amber `oklch(0.5553 0.1455 49.00)` | `#B45309` |
-| `PRESUPUESTO_APROBADO` | `--status-budget` | sky `oklch(0.5000 0.1193 242.75)` | `#0369A1` |
-| `COMPRA_APROBADA` | `--status-approved` | blue `oklch(0.5461 0.2152 262.88)` | `#2563EB` |
-| `PAGO_REGISTRADO` | `--status-paid` | violet `oklch(0.4907 0.2412 292.58)` | `#6D28D9` |
-| `EVIDENCIA_PAGO_SUBIDA` | `--status-evidence` | cyan `oklch(0.5198 0.0936 223.13)` | `#0E7490` |
-| `COMPLETADA` | `--status-done` | emerald `oklch(0.5081 0.1049 165.61)` | `#047857` |
-| `RECHAZADA` | `--status-rejected` | red `oklch(0.5771 0.2152 27.33)` | `#DC2626` |
+Bloques oscuros dentro de la página clara (resumen, KPIs destacados). En oscuro la
+superficie inversa queda **por encima** de la tarjeta, delimitada por `--inverse-border`.
 
-Cada estado usa un par `--status-x` (texto) + `--status-x-surface` (fondo al ~12% de
-luminancia invertida). Todos los foregrounds listados superan 4.5:1 sobre su surface claro.
+| Token | Claro (hex) | `:root` | Oscuro (≈hex) | `.dark` | Rol |
+|---|---|---|---|---|---|
+| `--inverse` | `#1A1A1A` | `oklch(0.2178 0 0)` | `#262625` | `oklch(0.2682 0.0018 106.52)` | Superficie del bloque inverso |
+| `--inverse-foreground` | `#FFFFFF` | `oklch(1 0 0)` | `#F2F2F0` | `oklch(0.9606 0.0027 106.45)` | Texto principal del bloque |
+| `--inverse-muted-foreground` | `#A9A9A6` | `oklch(0.7339 0.0043 106.50)` | `#A9A9A6` | `oklch(0.7339 0.0043 106.50)` | Metadatos del bloque |
+| `--inverse-tile` | `#242424` | `oklch(0.2603 0 0)` | `#30302E` | `oklch(0.3085 0.0035 106.60)` | Tile dentro del bloque |
+| `--inverse-border` | `#333332` | `oklch(0.3207 0.0017 106.50)` | `#3D3D3B` | `oklch(0.3593 0.0034 106.57)` | Borde del bloque y sus tiles |
+| `--inverse-positive` | `#5BD48A` | `oklch(0.7823 0.1524 153.91)` | `#5BD48A` | `oklch(0.7823 0.1524 153.91)` | Delta positivo sobre inverso |
+| `--inverse-negative` | `#FF8A80` | `oklch(0.7594 0.1435 26.08)` | `#FF8A80` | `oklch(0.7594 0.1435 26.08)` | Delta negativo o alerta sobre inverso |
+
+**Inverted Ledger Rule (se mantiene).** El tema oscuro conserva los mismos roles; solo
+invierte la lightness. Orden en `.dark`: `--canvas` < `--background` < `--card` <
+`--secondary` < `--accent` < `--border` < `--input`, y `--card` < `--inverse` <
+`--inverse-tile` < `--inverse-border`. `--primary`, `--ring`, `--sidebar-primary` y
+`--sidebar-ring` valen lo mismo que `--foreground`.
+
+### Pares de estado de ODC
+
+Los nombres de token y las clases `bg-status-<estado>-surface text-status-<estado>` de
+`odc-status-badge.tsx` no cambian. El umbral exigido es 4.5:1.
+
+| Estado (etiqueta) | Token | Texto claro | Superficie clara | Contraste claro | `.dark` texto | `.dark` superficie | Contraste oscuro |
+|---|---|---|---|---|---|---|---|
+| Borrador | `draft` | `#4A4A48` `oklch(0.4084 0.0033 106.54)` | `#EFEFED` `oklch(0.9516 0.0027 106.45)` | 7.72 | `oklch(0.8200 0.0040 106.54)` | `oklch(0.2900 0.0040 106.54)` | 8.08 |
+| Pendiente de Administración | `pending` | `#844600` `oklch(0.4611 0.1096 58.64)` | `#FFF0D9` `oklch(0.9610 0.0343 78.68)` | 6.55 | `oklch(0.8200 0.1100 58.64)` | `oklch(0.2900 0.0500 58.64)` | 7.98 |
+| Presupuesto aprobado | `budget` | `#2445A3` `oklch(0.4259 0.1570 265.42)` | `#E5ECFF` `oklch(0.9435 0.0267 269.67)` | 7.24 | `oklch(0.8200 0.0890 265.42)` | `oklch(0.2900 0.0500 265.42)` | 8.08 |
+| Lista para comprar | `approved` | `#4A35AE` `oklch(0.4315 0.1822 283.64)` | `#ECE8FF` `oklch(0.9410 0.0310 293.78)` | 7.28 | `oklch(0.8200 0.0930 283.64)` | `oklch(0.2900 0.0500 283.64)` | 8.03 |
+| Pago registrado | `paid` | `#13586E` `oklch(0.4300 0.0739 224.58)` | `#E0F2F6` `oklch(0.9490 0.0198 212.54)` | 6.87 | `oklch(0.8200 0.0740 224.58)` | `oklch(0.2900 0.0500 224.58)` | 8.14 |
+| Pendiente de factura | `evidence` | `#933608` `oklch(0.4599 0.1354 41.34)` | `#FCE9DA` `oklch(0.9452 0.0288 60.77)` | 6.42 | `oklch(0.8200 0.1050 41.34)` | `oklch(0.2900 0.0500 41.34)` | 7.95 |
+| Completada | `done` | `#1A6638` `oklch(0.4526 0.1042 152.37)` | `#E1F3E6` `oklch(0.9472 0.0257 154.47)` | 6.05 | `oklch(0.8200 0.1040 152.37)` | `oklch(0.2900 0.0500 152.37)` | 8.25 |
+| Rechazada | `rejected` | `#AE231B` `oklch(0.4894 0.1760 28.84)` | `#FDE6E3` `oklch(0.9427 0.0256 26.53)` | 5.76 | `oklch(0.8200 0.1010 28.84)` | `oklch(0.2900 0.0500 28.84)` | 7.93 |
+
+Regla del modo oscuro para estados: texto a `L = 0.82` y superficie a `L = 0.29`, ambos
+con el hue del texto claro. El chroma del texto es el del claro o el máximo que admite
+sRGB a `L = 0.82`, el menor de los dos; el de la superficie es `0.05` (`0.004` en `draft`).
 
 **Regla obligatoria (`ux-guidelines.csv`, Charts & Data):** el color nunca comunica solo.
-El badge siempre lleva su etiqueta textual y `data-status`, como ya hace hoy. No se
-introduce ningún indicador que dependa únicamente del hue.
+El badge siempre lleva su etiqueta textual y `data-status`. No se introduce ningún
+indicador que dependa únicamente del hue.
+
+### Historial de §1
+
+> **Rediseño 2026-11-30 (feature 46, `redesign-theme-tokens`, decisión D1).** Sustituye la
+> paleta navy + neutros fríos (`--primary` `#1E3A5F`, `--background` `#F8FAFC`,
+> `--foreground` `#0F172A`, estados de la escala Tailwind) por la paleta monocroma de
+> arriba. Las enmiendas de 2026-08-10 (`--accent-action` a emerald-700 por contraste) y
+> 2026-08-11 (verde compartido por hue en oscuro, feature 24 R7) quedan superadas en sus
+> valores, pero su intención se conserva: `--accent-action` y `--status-done` siguen siendo
+> **un verde en dos papeles** (mismo valor en claro, mismo hue en oscuro).
 
 ---
 
 ## 2. Typography
 
 **Pairing:** `Minimal Swiss` — Inter / Inter (`typography.csv`, *Best For: dashboards,
-admin panels, enterprise apps*).
+admin panels, enterprise apps*). Inter Variable se importa en `__root.tsx` y es la primera
+familia de `--font-sans` (feature 23 R1).
 
 Se **descarta** el pairing Fira Code / Fira Sans que devolvió `--design-system`: exigiría
 dos familias nuevas descargadas de Google Fonts, mientras el repo ya tiene
-`@fontsource-variable/inter` y `@fontsource-variable/geist` en `package.json`.
+`@fontsource-variable/inter` y `@fontsource-variable/geist` en `package.json`. Geist queda
+como opcional para display; no se usa hasta que haya una razón.
 
-> **Hallazgo:** ninguna de las dos fuentes se importa en `frontend/src/`. El body cae hoy
-> a `ui-sans-serif, system-ui`, es decir Segoe UI en Windows. La app nunca ha renderizado
-> con la tipografía que tiene instalada. Coste de arreglarlo: un `import` y una línea de
-> `--font-sans`.
+**Escala del rediseño 2026 (feature 46 R11).** Declarada en `@theme inline` de
+`styles.css`: cada rol genera una utilidad `text-<rol>` que aplica tamaño, line-height,
+tracking y peso a la vez. Tamaño en `rem`, line-height sin unidad.
 
-| Rol | Familia | Specs |
-|---|---|---|
-| Body / UI | Inter Variable | 14px / 1.5 / 400 |
-| Label | Inter Variable | 12px / 600 / `0.06em` uppercase |
-| Title | Inter Variable | 16–20px / 600 / `-0.01em` |
-| Display | Inter Variable | 28–30px / 600 / `-0.02em` |
-| Numerales | Inter Variable + `font-variant-numeric: tabular-nums` | importes, folios, fechas |
+| Utilidad | Tamaño | Line-height | Tracking | Peso | Uso |
+|---|---|---|---|---|---|
+| `text-kpi` | `2rem` (32px) | `1.1` | `-0.02em` | `600` | Cifras hero (KPIs) |
+| `text-display` | `1.75rem` (28px) | `1.15` | `-0.02em` | `600` | Título de página |
+| `text-title` | `1rem` (16px) | `1.35` | `-0.01em` | `600` | Título de tarjeta |
+| `text-body` | `0.875rem` (14px) | `1.5` | — | — (400) | Cuerpo / UI |
+| `text-meta` | `0.75rem` (12px) | `1.4` | — | — (400) | Metadatos |
+| `text-label` | `0.6875rem` (11px) | `1.3` | `0.06em` | `500` | Etiqueta en mayúsculas (`uppercase`) |
 
-Geist queda como opcional para display; no se usa hasta que haya una razón. Una sola
-familia es suficiente y evita un segundo payload de fuente.
+La etiqueta pasa de 12px / 600 a **11px / 500 / `0.06em`** (decisión D7). Los tokens están
+declarados pero los componentes los adoptan en las features 47–49; hasta entonces conviven
+con las utilidades `text-sm`/`text-xs` de las primitivas.
 
-**Cambios respecto a `/DESIGN.md`:** display baja de 2.25rem a 1.875rem (dial de densidad
-8) y el label baja su tracking de `0.12em` a `0.06em` — `0.12em` en 12px es tracking de
-poster, ilegible en una fila de tabla.
+**Regla Number-First (se mantiene, ahora explícita para la escala).** Todo uso de
+`text-kpi` y todo importe, folio o fecha va con la utilidad nativa de Tailwind
+`tabular-nums` (`font-variant-numeric: tabular-nums`). Es el **único** mecanismo de cifras
+tabulares: `styles.css` no declara un alias propio. Aplica a la columna de montos del
+listado, al total del detalle, a los KPIs y al resumen mensual.
 
-**Regla Number-First (heredada de `/DESIGN.md`, se mantiene):** todo importe, folio y
-fecha usa cifras tabulares. Aplica a la columna de montos del listado, al total del
-detalle y al resumen mensual.
+**Historial.** Antes de la feature 46 la escala era Body 14px/1.5/400, Label 12px/600/
+`0.06em`, Title 16–20px/600/`-0.01em` y Display 28–30px/600/`-0.02em`, sin tokens. Frente a
+`/DESIGN.md` original, display ya había bajado de 2.25rem a 1.875rem (dial de densidad 8) y
+el tracking del label de `0.12em` a `0.06em`.
 
 ---
 
@@ -304,26 +349,40 @@ Prohibido en este proyecto:
 
 ## 9. Conflictos resueltos contra `/DESIGN.md`
 
-Los siete conflictos están **aplicados** en `/DESIGN.md` (frontmatter y cuerpo) para que
+Los conflictos están **aplicados** en `/DESIGN.md` (frontmatter y cuerpo) para que
 ninguna herramienta que lo parsee reciba reglas contradictorias. La columna "`/DESIGN.md`"
-recoge lo que decía **antes** de la sincronización.
+recoge lo que decía **antes** de cada sincronización.
 
 | # | `/DESIGN.md` (antes) | ui-ux-pro-max | Resolución |
 |---|---|---|---|
-| 1 | Status-Only Color Rule: cero acentos de marca | Navy primary + verde pagado | **Enmendada** → Two-Color Rule (abajo) |
+| 1 | Status-Only Color Rule: cero acentos de marca | Navy primary + verde pagado | Enmendada → Two-Color Rule (2026-08); **sustituida** por la Monochrome Rule (feature 46, abajo) |
 | 2 | Radio control `1rem`, card `24px` | 8px / 12px | Control `0.375rem`, card `0.625rem` |
 | 3 | Padding de tarjeta `1.25rem` | 24px | `1rem` (dial de densidad 8) |
-| 4 | Display `2.25rem`, label tracking `0.12em` | — | Display `1.875rem`, tracking `0.06em` |
-| 5 | `card` = `background` (ambos blancos) | Card blanco sobre fondo `#F8FAFC` | Fondo frío, card blanco |
+| 4 | Display `2.25rem`, label tracking `0.12em` | — | Display `1.875rem`, tracking `0.06em`; con la feature 46, escala `text-*` de §2 (display `1.75rem`, label 11px/500) |
+| 5 | `card` = `background` (ambos blancos) | Card blanco sobre fondo `#F8FAFC` | Card blanco sobre fondo cálido `#F6F6F5` (feature 46) |
 | 6 | Gentle Layer Rule (sombra = capa) | Hover con sombra + `translateY` | **Gana `/DESIGN.md`** |
 | 7 | Inverted Ledger Rule (dark = mismos roles) | — | Se mantiene |
 
-**Two-Color Rule (sustituye a la Status-Only Color Rule):** la interfaz tiene exactamente
-dos voces cromáticas — el navy institucional para chrome, acción primaria y foco; y los
-hues de estado para comunicar en qué punto del ciclo está una orden. Cualquier otro color
-está prohibido. El navy no es decoración de marca: es el que distingue la acción primaria
-de las secundarias, distinción que el gris acromático no puede hacer. La intención
-original de la regla —que nada compita con los estados operativos— se conserva íntegra.
+**Monochrome Rule (sustituye a la Two-Color Rule; feature 46 R7, decisión D1).** La
+interfaz habla en tinta: todo token neutro —fondos, superficies, texto, bordes, `--primary`
+y `--ring`— cumple `s = C/L ≤ 0.02`, con un gris cálido de hue ≈106.5. El color queda
+reservado a dos usos con significado:
+
+- los **hues de estado** (`--status-*`), que dicen en qué punto del ciclo está una orden;
+- las **señales**: `--destructive` (rechazo, error, alerta), `--accent-action` (solo
+  confirmación de pago/cierre), `--inverse-positive` e `--inverse-negative` (deltas sobre
+  bloques inversos).
+
+Cualquier otro color está prohibido, igual que los gradientes decorativos. La acción
+primaria ya no se distingue por hue sino por **masa**: superficie en tinta sólida
+(`--primary`) frente a superficies neutras claras. La intención original de la
+Status-Only Color Rule —que nada compita con los estados operativos— se conserva y se
+refuerza, porque desaparece la única voz cromática que no era de estado.
+
+La comprobación automática vive en `frontend/src/styles.tokens.test.ts` (describe
+"redesign-theme-tokens R7"). El techo `0.2126` de la feature 24 sigue congelado como
+constante; con `--primary` acromático, su suelo del 85% se vuelve trivial (ver la tabla
+de enmiendas de `specs/ui-dark-mode-chroma/requirements.md`).
 
 ---
 
@@ -340,3 +399,25 @@ original de la regla —que nada compita con los estados operativos— se conser
 - [ ] Cero hex crudos en componentes
 - [ ] Transiciones 150–300ms en hover y foco
 - [ ] `pnpm test` y `pnpm build` en verde
+
+---
+
+## 11. Tokens del rediseño 2026 declarados y aún sin uso
+
+La feature 46 (`redesign-theme-tokens`) declara en `frontend/src/styles.css` estos tokens
+para que las features 47–49 los adopten. **Ningún componente los usa todavía.** No
+sustituyen a los de §4, que siguen vigentes sin cambios (decisión D2): el redondeo del
+rediseño para controles, tarjetas y chips se decide en 47–49.
+
+| Token | Utilidad | Valor | Uso previsto |
+|---|---|---|---|
+| `--radius-container` | `rounded-container` | `1.5rem` (24px) | Contenedor principal de la app sobre `--canvas` |
+| `--radius-tile` | `rounded-tile` | `0.875rem` (14px) | Tiles internos (KPIs, tiles del bloque inverso) |
+| `shadow-block` (`--shadow-block: var(--elevation-block)`) | `shadow-block` | claro `0 12px 30px rgb(0 0 0 / 0.12)`; oscuro `0 12px 30px rgb(0 0 0 / 0.4)` | Solo bloques inversos |
+| `shadow-mark` (`--shadow-mark: var(--elevation-mark)`) | `shadow-mark` | claro `0 4px 10px rgb(0 0 0 / 0.18)`; oscuro `0 4px 10px rgb(0 0 0 / 0.4)` | Solo la marca / logotipo |
+
+Estas sombras no contradicen la Gentle Layer Rule de §4: señalan una capa (el bloque
+inverso) o un objeto de marca, nunca un hover. `forced-colors` las descarta, así que una
+sombra nunca es la única frontera de una superficie; el bloque inverso conserva
+`--inverse-border`. Las escalas `text-*` de §2 y los colores de §1 sí son vigentes desde
+ya, aunque su adopción en componentes también llega en 47–49.
