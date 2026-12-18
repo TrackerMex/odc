@@ -382,7 +382,7 @@
   {
     "id": 46,
     "name": "redesign-theme-tokens",
-    "status": "in_progress",
+    "status": "done",
     "priority": "P2",
     "depends_on": [
       23,
@@ -409,7 +409,8 @@
       "Sidebar con marca ODC, navegación por rol sin cambios de permisos, ítem activo con aria-current y contador de tareas.",
       "Barra superior con acción Nueva orden solo para Operaciones, usuario con rol y controles accesibles por teclado.",
       "En ancho de teléfono el sidebar es colapsable y no hay scroll horizontal de página.",
-      "Las rutas y pruebas existentes del layout siguen verdes."
+      "Las rutas y pruebas existentes del layout siguen verdes.",
+      "Los controles de formulario compartidos (Input, Select, Textarea y el input del sidebar en components/ui/) muestran un contorno visible de al menos 3:1 frente a su superficie, sin el relleno gris pesado de bg-input/50. Origen: observación de la verificación R14 de la feature 46 (progress/verify_redesign-theme-tokens.md), decidida por el humano el 2026-12-18."
     ]
   },
   {

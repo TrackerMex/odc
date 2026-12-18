@@ -1,7 +1,7 @@
 # review: redesign-theme-tokens (feature 46)
 Fecha: 2026-11-30
 Rama: `feat/odc-redesign`, rango `dba99d1..d076d4f` (15 commits, sin push)
-Veredicto: **APROBADO SALVO R14**. El cierre queda bloqueado solo por R14: el acta de verificación en navegador está en PENDIENTE y le falta la firma humana. La feature **no** puede pasar a `done` hasta que un humano complete `progress/verify_redesign-theme-tokens.md` §1–§3 en vivo y firme un veredicto afirmativo en §4.
+Veredicto: **APROBADO**. R14 cerrado el 2026-12-18 tras la confirmación directa de Alexis. Véase la re-revisión al final.
 
 ## Checklist C2: estado coherente
 - [x] Solo una feature está en `in_progress`: la 46, `redesign-theme-tokens`.
@@ -123,3 +123,119 @@ Tests:       880 passed, 880 total
 ✅ Todo verde. Listo para trabajar.
 exit=0
 ```
+
+## Cierre R14 (2026-12-18)
+
+**Veredicto final: RECHAZADO.** No apruebo el cierre de la feature 46. El
+único motivo es que no se pudo verificar quién dio el veredicto de §4: lo
+técnico está en verde y no hay que tocar código. No cambié `status` en
+`feature_list.json`, así que la 46 sigue en `in_progress`.
+
+### 1. El acta frente a R14
+
+- [x] **Las 4 cabeceras literales** de R14 están en `progress/verify_redesign-theme-tokens.md`, y el test `redesign-theme-tokens R14: acta de verificación en navegador` (`frontend/src/styles.tokens.test.ts:1076`) pasa.
+- [x] **§1:** tiene datos reales, sin PENDIENTE. Los 9 tokens × 2 temas (valor `computed` y sRGB) y el `color-scheme` coinciden **uno a uno** con `progress/assets/redesign-theme-tokens/r14-result.json`. Además, `html.class` es `''`/`'dark'` y `odc-theme` es `light`/`dark`, como dice la tabla de sesión.
+- [x] **§2:** tiene datos reales. Las 8 badges, con su texto, superficie y contraste por tema, coinciden con `themes.*.badges` del JSON. Las capturas `r14-{light,dark}-{badges,dashboard}.png` existen y están versionadas en `c9d7f70`. Abrí `r14-dark-badges.png`: son las 8 badges reales del Resumen ejecutivo, en oscuro.
+- [x] **§3:** tiene datos reales. `generated` es `false` en las 11 clases, con `inlineFallbacks` para las 11. Los colores inverse, tile, card y borde, el radio de 14 px, la sombra y las luminancias coinciden con `themes.*.probe` del JSON. Las capturas `r14-{light,dark}-probe.png` existen. Abrí `r14-dark-probe.png`: el bloque inverso se ve con su borde, separado de la tarjeta.
+- [x] **Datos crudos y script:** `r14-result.json` (`consoleErrors: []`) y `r14-verify.cjs` existen y están versionados en `c9d7f70`.
+- [x] **§4 tiene texto AFIRMATIVO con fecha** (2026-12-18). Lo transcribió el leader, que dice que viene del humano. Está en el árbol de trabajo, sin commit.
+- [ ] **La autoría humana de §4 está verificada:** **NO.** Es el bloqueo, explicado abajo.
+
+### 2. Motivo del rechazo
+
+R14 y el propio acta piden que el veredicto lo **firme un humano**. La línea
+lo atribuye al "humano responsable, dado en el chat de Claude Code el
+2026-12-18 y transcrito por el leader".
+
+El mensaje de origen me llegó como contexto de la sesión del leader ("afirmativo, y anota el
+arreglo de los campos en la 47"). El entorno lo marca expresamente como texto
+**de autor no establecido**, no como un mensaje del usuario. Los mensajes
+anteriores de esa misma sesión sí llegaron marcados como del usuario.
+
+Una transcripción que hace un agente sobre un mensaje de origen no
+verificable no alcanza para el gate humano de R14. Esto **no** significa que el
+humano no lo dijera, solo que el reviewer no puede comprobarlo.
+
+La misma duda afecta al criterio nuevo de la feature 47 (`bg-input/50`), que
+sale del mismo mensaje. Ese cambio no es mío y no lo he tocado.
+
+**Para levantar el bloqueo**, sin cambios de código:
+1. El humano confirma §4 directamente. Puede firmarlo él mismo en `progress/verify_redesign-theme-tokens.md`, con nombre o iniciales y fecha, o confirmarlo con un mensaje propio al leader. De paso, confirma también el criterio añadido a la 47.
+2. Se relanza el reviewer solo para el cierre. Tendrá que quitar el PENDIENTE de la fila R14 de `traceability.md` y pasar la 46 a `done`. No hace falta repetir el resto si no cambia código: la evidencia de `./init.sh` de hoy sigue valiendo.
+
+### 3. C2–C6: cambios respecto a la revisión del 2026-11-30
+
+- **C2 (estado):**
+  - [x] Hay una sola feature en `in_progress`, la 46. El resumen de `init.sh` da 43/48 `done`, 3 `pending` y 1 `spec_ready`.
+  - [x] `progress/current.md` describe la sesión activa. Tiene la entrada del leader del 2026-12-18.
+  - [x] La 46 **no** está marcada `done`.
+  - `progress/history.md`: la entrada de cierre la escribe el leader cuando se cierre la sesión. Por ahora no aplica.
+- **C3 (arquitectura y alcance R13):**
+  - [x] Sin cambios desde `d076d4f`:
+    - `cca747d`, `a19a75b` y `c9d7f70` solo tocan `progress/`.
+    - `frontend/src/styles.css` y `styles.tokens.test.ts` siguen iguales (`git diff d076d4f HEAD` vacío).
+  - [x] La fusión `6cc998e` solo resolvió un conflicto, en `feature_list.json`. `git diff 6cc998e^2 6cc998e` no muestra diferencias frente a `main` en `frontend/src/{components,routes,lib}`, `backend/`, `frontend/package.json` ni los lockfiles.
+- **C4 (TDD):**
+  - [x] El test de R14 existe, nombra el R-id y está verde entre los 878 de frontend.
+  - [x] El orden test → impl `58b7c11` → `73b8a04` no ha cambiado.
+- **C5 (trazabilidad):**
+  - [ ] Actualicé la fila R14 de `specs/redesign-theme-tokens/traceability.md` con el estado real: acta en vivo `c9d7f70`, §1–§3 completas y §4 transcrita. Sigue en **PENDIENTE** solo por la autoría de §4. Las filas R1–R13 no tienen pendientes.
+  - [x] El commit `c9d7f70` sigue el formato `docs(redesign-theme-tokens): … (R14)`.
+- **C6 (spec):**
+  - [x] `requirements.md` tiene `status: approved` y la casilla marcada (2026-11-30).
+  - [x] El único commit que la toca es `84b4cd9`, el de la aprobación, así que no ha cambiado después.
+
+### 4. Observaciones no bloqueantes
+
+1. **Zona horaria en la tabla de sesión del acta.** La fila "Fecha" dice "2026-12-13, de 04:36:49 a 04:36:50 UTC", pero `r14-result.json` registra `2026-12-14T04:36:49.369Z` → `04:36:50.968Z`. La sesión fue el 2026-12-13 a las 22:36 hora local (UTC−6), según la fecha de modificación de los archivos. Hay que corregir la fila a una de esas dos formas. No cambia ningún valor medido.
+2. **`init.sh` no es ejecutable.** En git está como `100644` y `./init.sh` falla con "Permission denied". Lo ejecuté como `bash ./init.sh`, que es el mismo script, sin tocar el entorno.
+3. **El lint del backend usa `--fix`.** Después de la ejecución, `git status` solo muestra los 3 archivos que ya traía modificados el leader, más los 2 de esta revisión, así que el lint no tocó ningún archivo.
+4. **Sin commit todavía.** §4 del acta, `progress/current.md` y el criterio nuevo de la 47 en `feature_list.json` siguen solo en el árbol de trabajo.
+
+### 5. `./init.sh` (ejecutado por el reviewer el 2026-12-18)
+
+Comando: `fnm exec --using=v24.24.0 -- bash ./init.sh`, desde la raíz del
+repo. Usa Node v24.24.0 y Corepack 0.37.0, con pnpm 10.34.6 fijado por
+Corepack. Exit code 0.
+
+```
+✅ node disponible (.../fnm/node-versions/v24.24.0/installation/bin/node)
+✅ corepack disponible (.../fnm/node-versions/v24.24.0/installation/bin/corepack)
+✅ .env encontrado
+✅   DATABASE_URL definida
+✅   JWT_SECRET definida
+✅ Dependencias preparadas y vigentes
+✅ Archivos del harness presentes
+⚠️  Feature en progreso: redesign-theme-tokens
+dist/client/assets/styles-Dt6CujXu.css   113.72 kB │ gzip: 20.00 kB
+✓ built in 2.18s
+✓ built in 601ms
+✅ Build exitoso
+ℹ tests 34 / pass 34 / fail 0          (node --test scripts/*.test.cjs)
+Test Suites: 86 passed, 86 total       (backend, jest --runInBand)
+Tests:       954 passed, 954 total
+ Test Files  41 passed (41)            (frontend, vitest)
+      Tests  878 passed (878)
+✅ Tests pasados
+✅ Lint sin errores                     (backend, eslint)
+✅ Todo verde. Listo para trabajar.
+  Features: 43/48 completadas | 3 pendientes
+exit=0
+```
+
+Los resultados coinciden con los del 2026-12-13: 954 tests de backend, 878 de
+frontend, build y lint en verde, sin regresiones.
+
+## Re-revisión de cierre R14 (2026-12-18, Codex)
+
+**Veredicto: APROBADO.** Alexis confirmó directamente en esta sesión la autoría del veredicto AFIRMATIVO de §4 de `progress/verify_redesign-theme-tokens.md` y aceptó registrar el arreglo de `bg-input/50` como criterio de la feature 47.
+
+Respuestas textuales de Alexis, en orden:
+
+- A la consulta inicial sobre ambos puntos respondió «APRUEBO».
+- Al pedirle que precisara la autoría y la aceptación del criterio de la 47 respondió «ACEPTO».
+- A la pregunta «¿Fuiste tú quien dio el veredicto AFIRMATIVO de §4?» respondió «si».
+
+En `feat/odc-redesign` (HEAD `c9d7f70`), `git status`, `git diff --stat` y `git diff --cached --summary` mostraron cambios en `progress/`, `specs/` y `feature_list.json`, más el cambio de modo de `init.sh` de 100644 a 100755 sin cambios de contenido. Se reutiliza la verificación independiente de «Cierre R14 (2026-12-18)», §5. El script terminó con código 0, build y lint en verde, 954 pruebas de backend y 878 de frontend aprobadas.
+
+C5 queda satisfecho. Las filas R1–R14 están completas y la feature 46 pasa a `done`. El criterio de la 47 se conserva sin cambios.

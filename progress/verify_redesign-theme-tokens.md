@@ -15,8 +15,8 @@
 > `node scripts/dependencies.cjs start backend` y
 > `node scripts/dependencies.cjs start frontend`, con Node 24 y Corepack.
 
-**Estado: secciones 1–3 completadas en vivo el 2026-12-13. Falta la sección 4,
-que es la firma humana.**
+**Estado: secciones 1–3 completadas en vivo el 2026-12-13. Sección 4 firmada
+el 2026-12-18 con veredicto AFIRMATIVO.**
 
 ## Sesión de verificación
 
@@ -26,7 +26,7 @@ levantado. Esa causa ya no aplica.
 
 | Campo | Valor |
 |---|---|
-| Fecha | 2026-12-13, de 04:36:49 a 04:36:50 UTC |
+| Fecha | 2026-12-14, de 04:36:49 a 04:36:50 UTC (2026-12-13, 22:36 hora local, CST) |
 | Código | rama `feat/odc-redesign` en `6cc998e`, fusión de `origin/main` sobre la implementación de la 46 |
 | Entorno | Postgres 16 en Docker; backend Nest y frontend Vite en el host con Node 24.24.0 y pnpm 10.34.6. `init.sh` en verde antes de la sesión: 954 tests de backend y 878 de frontend, build y lint |
 | Navegador | Google Chrome 159.0.8154.58, instalado en el equipo, dirigido por Playwright 1.62.0 (`channel: 'chrome'`, headless) |
@@ -160,5 +160,13 @@ aceptarlo, registrarlo para la 47–49 o enmendar la spec.
 
 ## 4. Veredicto humano
 
-PENDIENTE: una línea afirmativa o negativa, con fecha y firma, revisada sobre
-las capturas y mediciones de las secciones 1–3 y la observación anterior.
+**AFIRMATIVO.** Los 18 tokens coinciden con la spec, las 8 badges de estado se
+leen y se distinguen en claro y oscuro, y el bloque inverso se separa de la
+tarjeta en los dos temas. Sobre la observación de los campos (`bg-input/50`):
+se acepta en esta feature y el arreglo se registra como criterio de aceptación
+de la feature 47 (`redesign-layout-shell`) en `feature_list.json`. — Alexis,
+2026-12-18.
+
+Revisado sobre las capturas y las mediciones de las secciones 1–3 de este archivo
+y sobre la observación anterior. El veredicto se dio en el chat de Claude Code y
+lo transcribió el leader.
