@@ -5,6 +5,11 @@ export interface Quotation {
   name: string;
 }
 export interface QuotationRepository {
+  findConfirmed(
+    order: PurchaseOrder,
+    operationId: string,
+    digest: string,
+  ): Promise<Quotation | null>;
   prepare(
     order: PurchaseOrder,
     operationId: string,

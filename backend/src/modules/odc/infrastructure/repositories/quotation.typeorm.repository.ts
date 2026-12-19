@@ -26,6 +26,34 @@ async function advanceVersion(manager: EntityManager, order: PurchaseOrder) {
 @Injectable()
 export class QuotationTypeOrmRepository implements QuotationRepository {
   constructor(private readonly source: DataSource) {}
+  async findConfirmed(
+    order: PurchaseOrder,
+    operationId: string,
+    digest: string,
+  ) {
+    const row = await this.source.manager
+      .createQueryBuilder(QuotationOrmEntity, 'q')
+      .innerJoin(
+        OdcFileUploadOrmEntity,
+        'ticket',
+        'ticket.id = q.ticketId AND ticket.quotationId = q.id AND ticket.orderId = q.orderId',
+      )
+      .select(['q.id', 'q.name'])
+      .where('q.orderId = :orderId AND ticket.actorId = :actorId', {
+        orderId: order.id,
+        actorId: order.createdById,
+      })
+      .andWhere(
+        'ticket.operationId = :operationId AND ticket.digest = :digest',
+        {
+          operationId,
+          digest,
+        },
+      )
+      .andWhere("ticket.state = 'associated' AND ticket.field = 'quotation'")
+      .getOne();
+    return row && { id: row.id, name: row.name };
+  }
   prepare(
     order: PurchaseOrder,
     operationId: string,

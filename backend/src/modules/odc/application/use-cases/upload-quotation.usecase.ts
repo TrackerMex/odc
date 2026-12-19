@@ -16,7 +16,7 @@ import type { PurchaseOrderRepository } from '../../domain/repositories/purchase
 import type { QuotationRepository } from '../../domain/repositories/quotation.repository';
 import { recoverFileUpload } from '../recover-file-upload';
 
-export function checkQuotationEdit(
+function checkQuotationCreator(
   order: PurchaseOrder | null,
   id: string,
   actor: OdcActor,
@@ -26,7 +26,19 @@ export function checkQuotationEdit(
     throw new OdcAccessDeniedError(
       'Solo el creador puede modificar cotizaciones.',
     );
-  if (order.status !== 'BORRADOR' && order.status !== 'RECHAZADA')
+}
+
+function editable(order: PurchaseOrder) {
+  return order.status === 'BORRADOR' || order.status === 'RECHAZADA';
+}
+
+export function checkQuotationEdit(
+  order: PurchaseOrder | null,
+  id: string,
+  actor: OdcActor,
+): asserts order is PurchaseOrder {
+  checkQuotationCreator(order, id, actor);
+  if (!editable(order))
     throw new InvalidStatusTransitionError('quotation', order.status);
 }
 @Injectable()
@@ -49,7 +61,7 @@ export class UploadQuotationUseCase {
     },
   ) {
     const order = await this.orders.findById(id);
-    checkQuotationEdit(order, id, actor);
+    checkQuotationCreator(order, id, actor);
     const name =
       input.name
         .split(/[\\/]/)
@@ -62,6 +74,15 @@ export class UploadQuotationUseCase {
       .update(JSON.stringify([name, input.mimeType]))
       .update(input.buffer)
       .digest('hex');
+    if (!editable(order)) {
+      const saved = await this.quotations.findConfirmed(
+        order,
+        input.operationId,
+        digest,
+      );
+      if (saved) return saved;
+      throw new InvalidStatusTransitionError('quotation', order.status);
+    }
     const reservation = await this.quotations.prepare(
       order,
       input.operationId,
