@@ -1,8 +1,10 @@
+import { QuotationOrmEntity } from '../entities/quotation.orm-entity';
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import {
   And,
   DataSource,
+  EntityManager,
   Equal,
   FindOperator,
   FindOptionsSelect,
@@ -126,6 +128,7 @@ export class PurchaseOrderTypeOrmRepository implements PurchaseOrderRepository {
           job.orderId !== order.id ||
           job.expectedVersion !== order.version ||
           job.publicId !== uploadTicket.publicId ||
+          job.field === 'quotation' ||
           job.field !== uploadTicket.field ||
           !order[job.field] ||
           parseFileReference(order[job.field]!).publicId !== job.publicId
@@ -173,7 +176,9 @@ export class PurchaseOrderTypeOrmRepository implements PurchaseOrderRepository {
         where: { odcId: saved.id },
         order: { createdAt: 'ASC' },
       });
-      return toDomain(saved, historyRows, itemRows);
+      const updated = toDomain(saved, historyRows, itemRows);
+      await loadQuotations(manager, [updated]);
+      return updated;
     });
   }
 
@@ -228,7 +233,10 @@ export class PurchaseOrderTypeOrmRepository implements PurchaseOrderRepository {
       const associated = await manager.exists(PurchaseOrderOrmEntity, {
         where: [{ invoiceFile: reference }, { paymentEvidenceFile: reference }],
       });
-      if (associated) {
+      if (
+        associated ||
+        (await manager.exists(QuotationOrmEntity, { where: { reference } }))
+      ) {
         await manager.update(
           OdcFileUploadOrmEntity,
           { id },
@@ -300,7 +308,9 @@ export class PurchaseOrderTypeOrmRepository implements PurchaseOrderRepository {
       PurchaseOrderLineItemOrmEntity,
       { where: { orderId: id }, order: { position: 'ASC' } },
     );
-    return toDomain(row, historyRows, itemRows);
+    const order = toDomain(row, historyRows, itemRows);
+    await loadQuotations(this.dataSource.manager, [order]);
+    return order;
   }
 
   async findAll(
@@ -324,14 +334,11 @@ export class PurchaseOrderTypeOrmRepository implements PurchaseOrderRepository {
         })
       : [];
     const lineItemsByOrderId = groupLineItems(lineRows);
-    return {
-      items: rows.map((row) =>
-        toDomain(row, [], lineItemsByOrderId.get(row.id) ?? []),
-      ),
-      total,
-      page,
-      pageSize,
-    };
+    const items = rows.map((row) =>
+      toDomain(row, [], lineItemsByOrderId.get(row.id) ?? []),
+    );
+    await loadQuotations(this.dataSource.manager, items);
+    return { items, total, page, pageSize };
   }
 
   async findMonthlyPurchases(month: string): Promise<MonthlyPurchase[]> {
@@ -770,4 +777,16 @@ function buildFilteredTaskWhere(
       { ...where, supplier: ILike(pattern) },
     ];
   });
+}
+
+async function loadQuotations(manager: EntityManager, orders: PurchaseOrder[]) {
+  if (!orders.length) return;
+  const byId = new Map(orders.map((order) => [order.id!, order]));
+  const rows = await manager.find(QuotationOrmEntity, {
+    select: { orderId: true, id: true, name: true },
+    where: { orderId: In([...byId.keys()]) },
+    order: { orderId: 'ASC', createdAt: 'ASC', id: 'ASC' },
+  });
+  for (const { orderId, id, name } of rows)
+    byId.get(orderId)?.quotations.push({ id, name });
 }

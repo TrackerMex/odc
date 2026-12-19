@@ -1,6 +1,6 @@
 ---
 feature: "odc-quotation-attachments"
-status: draft        # draft | approved
+status: approved     # draft | approved
 tags: [backend, frontend, odc, spec]
 ---
 
@@ -119,4 +119,4 @@ El usuario expresó su aprobación en el chat el 13 de noviembre de 2026 con
 el cambio anterior. La casilla siguiente registra la marca humana requerida
 por `AGENTS.md`.
 
-- [ ] Aprobado por humano (fecha: ____)
+- [x] Aprobado por humano (fecha: 2026-11-13; Alexis confirmó en el chat el 2026-12-18 que se implemente y que se registre esta marca)

@@ -1,3 +1,5 @@
+import { AdminBudgetActions } from './admin-budget-actions'
+import { GeneralApprovalActions } from './general-approval-actions'
 import { describe, expect, it } from 'vitest'
 import {
   fireEvent,
@@ -36,6 +38,7 @@ const odc: Odc = {
   observations: null,
   createdAt: '2026-07-22T12:00:00.000Z',
   updatedAt: '2026-07-22T12:00:00.000Z',
+  quotations: [],
   history: [
     {
       id: 'h1',
@@ -470,5 +473,27 @@ describe('R4: action surface belongs to the detail main column', () => {
       action.compareDocumentPosition(screen.getByText('Historial')) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
+  })
+})
+
+describe('R6: quotation review by role', () => {
+  it.each([
+    ['ADMINISTRACION', 'PENDIENTE_ADMIN', 'Aprobar presupuesto'],
+    ['DIRECTOR_GENERAL', 'PRESUPUESTO_APROBADO', 'Aprobar compra'],
+  ] as const)('shows authenticated links and allows empty review for %s', (role, status, label) => {
+    const Actions = role === 'ADMINISTRACION' ? AdminBudgetActions : GeneralApprovalActions
+    const order = { ...odc, status }
+    const actions = <Actions role={role} odc={order} approve={async () => order}
+      reject={async () => order} onSuccess={() => {}} />
+    const { rerender } = render(<OdcDetail odc={order} actions={actions} />)
+    expect(screen.getByText(/sin documentos/i)).toBeTruthy()
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: label }).disabled).toBe(false)
+    const quotations = [{ id: 'q1', name: 'A.pdf' }, { id: 'q2', name: 'B.jpg' }]
+    rerender(<OdcDetail odc={{ ...order, quotations }} actions={actions} />)
+    for (const { id, name } of quotations) {
+      const link = screen.getByRole('link', { name: new RegExp('Consultar.*' + name) })
+      expect(link.getAttribute('href')).toBe('/api/odcs/o1/quotations/' + id + '/file')
+    }
+    expect(screen.queryByRole('button', { name: /retirar/i })).toBeNull()
   })
 })

@@ -1,3 +1,4 @@
+import type { Quotation } from '../repositories/quotation.repository';
 import type { UserRole } from '../../../users/domain/entities/user.entity';
 import type { OdcStatusHistoryEntry } from './odc-status-history-entry.entity';
 import { InvalidRoleTransitionError } from '../errors/invalid-role-transition.error';
@@ -233,6 +234,7 @@ export interface PurchaseOrderProps {
 }
 
 export class PurchaseOrder {
+  public quotations: Quotation[] = [];
   public readonly id: string | null;
   public readonly version: number;
   public odcNumber: string | null;

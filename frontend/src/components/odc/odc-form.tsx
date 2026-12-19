@@ -1,3 +1,4 @@
+import { QuotationEditor } from './odc-quotations'
 import { useRef, useState } from 'react'
 import {
   ChevronDownIcon,
@@ -9,6 +10,7 @@ import type { SessionUser } from '@/lib/session'
 import { ApiError } from '@/lib/api'
 import {
   buildOdcPayload,
+  canEditOdc,
   computeFiscalAmounts,
   computeItemsTotalCents,
   formatCurrency,
@@ -131,6 +133,7 @@ export function OdcForm({
   const [values, setValues] = useState<OdcMultiFormValues>(() =>
     valuesFromOdc(initialOdc),
   )
+  const [editingFiles, setEditingFiles] = useState(false)
   const [persistedOdc, setPersistedOdc] = useState(initialOdc)
   const [review, setReview] = useState<{
     action: 'save' | 'send'
@@ -181,7 +184,7 @@ export function OdcForm({
     !!completedOdc ||
     !!recoveryOdc ||
     uncertainCreation
-  const disabled = fieldsDisabled || suppliers.length === 0
+  const disabled = editingFiles || fieldsDisabled || suppliers.length === 0
 
   function updateItemField(
     index: number,
@@ -719,6 +722,24 @@ export function OdcForm({
                 </Field>
               </CollapsibleContent>
             </Collapsible>
+            {!persistedOdc?.id ? (
+              <FieldDescription>
+                Guarda la orden como borrador para añadir cotizaciones opcionales.
+              </FieldDescription>
+            ) : canEditOdc(user, persistedOdc) && !recoveryOdc ? (
+              <QuotationEditor
+                key={persistedOdc.id}
+                id={persistedOdc.id}
+                order={persistedOdc}
+                setBusy={setEditingFiles}
+                busy={editingFiles || pendingAction !== null}
+                onChange={(next) => {
+                  setPersistedOdc(next)
+                  if (initialOdc) onSuccess(next)
+                  else setCompletedOdc(next)
+                }}
+              />
+            ) : null}
           </FieldGroup>
         </CardContent>
         <CardFooter className="flex flex-col items-stretch gap-2 border-t sm:flex-row sm:items-center">
@@ -866,6 +887,7 @@ export function OdcForm({
             <Button
               type="button"
               className="min-h-11 w-full"
+              disabled={editingFiles}
               onClick={() => onSuccess(completedOdc)}
             >
               Ver detalle

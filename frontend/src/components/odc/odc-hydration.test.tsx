@@ -45,6 +45,7 @@ function persistedOdc(): Odc {
     observations: null,
     createdAt: '2026-01-01T05:30:00.000Z',
     updatedAt: '2026-01-01T06:30:00.000Z',
+    quotations: [],
     history: [
       {
         id: 'h1',
