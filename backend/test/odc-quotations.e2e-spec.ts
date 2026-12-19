@@ -1,3 +1,4 @@
+import { rethrowDomainError } from '../src/modules/odc/infrastructure/controller/odc.controller';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
@@ -314,6 +315,77 @@ describe('R5: recovery, replay and concurrent writes', () => {
       OdcConcurrentUpdateError,
     );
     expect(storage.upload).toHaveBeenCalledTimes(1);
+  });
+  it('identifies only the confirmed operation after response loss and submission by another session', async () => {
+    const storage = files();
+    const key = randomUUID();
+    const removedKey = randomUUID();
+    const pendingKey = randomUUID();
+    const removed = await upload(storage, removedKey);
+    await new RemoveQuotationUseCase(repos[0], quotations(), storage).execute(
+      order.id!,
+      removed.id,
+      actor,
+    );
+    const other = await upload();
+    const repo = quotations();
+    const input = {
+      operationId: key,
+      buffer: Buffer.from('%PDF-'),
+      name: 'Oferta.pdf',
+      mimeType: 'application/pdf',
+    };
+    jest.spyOn(repo, 'associate').mockImplementationOnce(async (...args) => {
+      await quotations().associate(...args);
+      throw new Error('lost response');
+    });
+    const add = new UploadQuotationUseCase(repos[0], repo, storage);
+    await expect(add.execute(order.id!, actor, input)).rejects.toThrow(
+      'lost response',
+    );
+    const saved = (await quotations(1).list(order.id!)).find(
+      (row) => row.id !== other.id,
+    );
+    expect(saved?.name).toBe(other.name);
+    // Pause another real operation at the provider while the second session submits.
+    storage.upload.mockImplementationOnce(async (file) => {
+      await new SubmitOdcUseCase(repos[1]).execute(order.id!, actor);
+      const before = await repos[1].findById(order.id!);
+      const tickets = () =>
+        sources[1].manager.countBy(OdcFileUploadOrmEntity, {
+          orderId: order.id!,
+        });
+      const count = await tickets();
+      for (const viewer of [
+        { ...actor, userId: randomUUID() },
+        { ...actor, role: 'ADMINISTRACION' as const },
+      ]) {
+        await expect(
+          add.execute(order.id!, viewer, input).catch(rethrowDomainError),
+        ).rejects.toMatchObject({ status: 403 });
+      }
+      for (const attempt of [
+        () => upload(storage),
+        () => upload(storage, pendingKey),
+        () => upload(storage, removedKey),
+        () => upload(storage, key, 0, Buffer.from('%PDF-changed')),
+      ]) {
+        await expect(attempt().catch(rethrowDomainError)).rejects.toMatchObject(
+          {
+            status: 409,
+          },
+        );
+      }
+      expect(await upload(storage, key)).toEqual(saved);
+      expect(await repos[1].findById(order.id!)).toEqual(before);
+      expect(await tickets()).toBe(count);
+      return { publicId: file.publicId!, resourceType: 'image', format: 'pdf' };
+    });
+    await expect(upload(storage, pendingKey)).rejects.toBeInstanceOf(
+      OdcConcurrentUpdateError,
+    );
+    expect(storage.upload).toHaveBeenCalledTimes(3);
+    expect(await quotations().list(order.id!)).toEqual([other, saved]);
   });
   it('persists before upload, retries a failed selection and fences abandoned attempts after restart', async () => {
     const first = await upload(),
