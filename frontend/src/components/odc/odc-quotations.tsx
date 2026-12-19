@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { ExternalLinkIcon, FileTextIcon } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
@@ -86,7 +92,7 @@ export function QuotationList({
 }
 
 type Upload = { file: File; operationId: string }
-type Failure = Upload & { message: string; retry: boolean }
+type Failure = Upload & { message: string; retry: boolean; uncertain?: boolean }
 
 function validate(file: File) {
   if (!file.size) return 'El archivo está vacío.'
@@ -125,15 +131,16 @@ export function QuotationEditor({
   setBusy: (busy: boolean) => void
 }) {
   const [failures, setFailures] = useState<Failure[]>([])
-  const [uploaded, setUploaded] = useState<string[]>([])
+  const [uploaded, setUploaded] = useState<Quotation[]>([])
+  const [closedOrder, setClosedOrder] = useState<Odc | null>(null)
   const [progress, setProgress] = useState('')
   const [removeError, setRemoveError] = useState('')
 
   async function upload(batch: Upload[], retry = false) {
     if (busy || !batch.length) return
     setBusy(true)
-    let current = order
-    for (const job of batch) {
+    let current = closedOrder ?? order
+    for (const [index, job] of batch.entries()) {
       const { file, operationId } = job
       const invalid = validate(file)
       if (invalid) {
@@ -145,16 +152,17 @@ export function QuotationEditor({
       }
       setProgress(`Adjuntando ${file.name}…`)
       try {
-        if (retry) {
+        if (retry && !closedOrder) {
           current = { ...current, quotations: await listQuotations(id) }
           onChange(current)
         }
         const result = await uploadQuotation(id, file, operationId)
         if (!current.quotations.some((q) => q.id === result.id)) {
           current = { ...current, quotations: [...current.quotations, result] }
-          onChange(current)
+          if (closedOrder) setClosedOrder(current)
+          else onChange(current)
         }
-        setUploaded((prev) => [...prev, result.id])
+        setUploaded((prev) => [...prev, result])
         setFailures((prev) =>
           prev.filter((item) => item.operationId !== operationId),
         )
@@ -164,18 +172,27 @@ export function QuotationEditor({
         if (status === 409) {
           try {
             current = await getOdc(id)
-            onChange(current)
             if (
               current.status !== 'BORRADOR' &&
               current.status !== 'RECHAZADA'
             ) {
-              toast.add({
-                type: 'error',
-                title: 'La orden ya no admite cotizaciones',
-                description: file.name,
-              })
+              // Propagating this state unmounts the editor. Keep the batch until dismissal.
+              setClosedOrder(current)
+              setFailures((prev) => [
+                ...prev.filter((item) => item.operationId !== operationId),
+                ...batch.slice(index).map((item, offset) => ({
+                  ...item,
+                  retry: false,
+                  message:
+                    offset === 0
+                      ? 'No se adjuntó. La orden ya no admite cambios.'
+                      : 'No procesado porque la orden ya no admite cambios.',
+                })),
+              ])
               break
             }
+            if (closedOrder) setClosedOrder(current)
+            else onChange(current)
           } catch {
             message += ' No pudimos actualizar la orden. Recarga la página.'
           }
@@ -186,6 +203,7 @@ export function QuotationEditor({
             ...job,
             message,
             retry: !status || status === 409 || status >= 500,
+            uncertain: !status || status >= 500,
           },
         ])
       }
@@ -234,6 +252,70 @@ export function QuotationEditor({
     }
   }
 
+  const alerts = failures.map((item) => (
+    <div
+      key={item.operationId}
+      className="flex flex-wrap items-center gap-2 rounded-card bg-destructive/5 p-3"
+    >
+      <p
+        role="alert"
+        className="min-w-0 flex-1 basis-48 wrap-anywhere text-destructive"
+      >
+        <strong>{item.file.name}</strong> · {item.message}
+      </p>
+      {item.retry && (!closedOrder || item.uncertain) && (
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11"
+          disabled={busy}
+          aria-label={`Reintentar ${item.file.name}`}
+          onClick={() => void upload([item], true)}
+        >
+          Reintentar
+        </Button>
+      )}
+    </div>
+  ))
+
+  if (closedOrder) {
+    return (
+      <Dialog
+        open
+        onOpenChange={(open) => {
+          if (!open && !busy) onChange(closedOrder)
+        }}
+      >
+        <DialogContent
+          showCloseButton={false}
+          className="max-h-[85dvh] overflow-y-auto"
+        >
+          <DialogTitle>Resultado de las cotizaciones</DialogTitle>
+          <DialogDescription>
+            La orden cambió de estado. Revisa el resultado de cada archivo antes
+            de continuar.
+          </DialogDescription>
+          <div aria-live="polite" className="min-w-0 space-y-2 wrap-anywhere">
+            {progress}
+            {uploaded.map((item) => (
+              <p key={item.id}>
+                <strong>{item.name}</strong> · Adjuntada
+              </p>
+            ))}
+            {alerts}
+          </div>
+          <Button
+            type="button"
+            disabled={busy}
+            onClick={() => onChange(closedOrder)}
+          >
+            Ver orden
+          </Button>
+        </DialogContent>
+      </Dialog>
+    )
+  }
+
   return (
     <section className="min-w-0 space-y-3 border-t pt-4 text-sm">
       <Label htmlFor="quotations">Añadir cotizaciones (opcional)</Label>
@@ -252,6 +334,7 @@ export function QuotationEditor({
         onChange={(event) => {
           const files = Array.from(event.currentTarget.files ?? [])
           event.currentTarget.value = ''
+          setUploaded([])
           setFailures((prev) => prev.filter((item) => item.retry))
           void upload(
             files.map((file) => ({ file, operationId: crypto.randomUUID() })),
@@ -265,7 +348,7 @@ export function QuotationEditor({
           quotations={order.quotations}
           remove={remove}
           busy={busy}
-          uploaded={uploaded}
+          uploaded={uploaded.map((item) => item.id)}
         />
       </div>
       {removeError && (
@@ -273,31 +356,7 @@ export function QuotationEditor({
           {removeError}
         </p>
       )}
-      {failures.map((item) => (
-        <div
-          key={item.operationId}
-          className="flex flex-wrap items-center gap-2 rounded-card bg-destructive/5 p-3"
-        >
-          <p
-            role="alert"
-            className="min-w-0 flex-1 basis-48 wrap-anywhere text-destructive"
-          >
-            <strong>{item.file.name}</strong> · {item.message}
-          </p>
-          {item.retry && (
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11"
-              disabled={busy}
-              aria-label={`Reintentar ${item.file.name}`}
-              onClick={() => void upload([item], true)}
-            >
-              Reintentar
-            </Button>
-          )}
-        </div>
-      ))}
+      {alerts}
     </section>
   )
 }
