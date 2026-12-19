@@ -36,6 +36,9 @@ bloqueos: —
   reintento tras respuesta perdida + envío recibe 409 sin identificar su resultado;
   (3) C4: test ce3e716 posterior al feat de R5; (4) C5: trazabilidad registrada al final.
   Lanzado impl-44-fix1 (Codex exec, backend y luego frontend) → progress/impl_odc-quotation-attachments-fix1.md
+  18:43 fix1 iniciado con init verde. R5 en PostgreSQL aislado y después R5/R6 en formulario.
+  Backend R5 verde (14 e2e), trazado en 0610cf7. Inicio del lote R5/R6.
+  18:49 fix1 → reviewer C2–C6. Init verde, 77 e2e odc- verdes. Informe en progress/impl_odc-quotation-attachments-fix1.md.
 ```
 
 ---
