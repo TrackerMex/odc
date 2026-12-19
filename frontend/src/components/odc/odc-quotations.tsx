@@ -91,8 +91,8 @@ export function QuotationList({
   )
 }
 
-type Upload = { file: File; operationId: string }
-type Failure = Upload & { message: string; retry: boolean; uncertain?: boolean }
+type Upload = { file: File; operationId: string; uncertain?: boolean }
+type Failure = Upload & { message: string; retry: boolean }
 
 function validate(file: File) {
   if (!file.size) return 'El archivo está vacío.'
@@ -132,14 +132,14 @@ export function QuotationEditor({
 }) {
   const [failures, setFailures] = useState<Failure[]>([])
   const [uploaded, setUploaded] = useState<Quotation[]>([])
-  const [closedOrder, setClosedOrder] = useState<Odc | null>(null)
+  const [summaryOrder, setSummaryOrder] = useState<Odc | null>(null)
   const [progress, setProgress] = useState('')
   const [removeError, setRemoveError] = useState('')
 
   async function upload(batch: Upload[], retry = false) {
     if (busy || !batch.length) return
     setBusy(true)
-    let current = closedOrder ?? order
+    let current = summaryOrder ?? order
     for (const [index, job] of batch.entries()) {
       const { file, operationId } = job
       const invalid = validate(file)
@@ -152,14 +152,14 @@ export function QuotationEditor({
       }
       setProgress(`Adjuntando ${file.name}…`)
       try {
-        if (retry && !closedOrder) {
+        if (retry && !summaryOrder) {
           current = { ...current, quotations: await listQuotations(id) }
           onChange(current)
         }
         const result = await uploadQuotation(id, file, operationId)
         if (!current.quotations.some((q) => q.id === result.id)) {
           current = { ...current, quotations: [...current.quotations, result] }
-          if (closedOrder) setClosedOrder(current)
+          if (summaryOrder) setSummaryOrder(current)
           else onChange(current)
         }
         setUploaded((prev) => [...prev, result])
@@ -169,6 +169,7 @@ export function QuotationEditor({
       } catch (error) {
         const status = error instanceof ApiError ? error.status : 0
         let message = errorMessage(error)
+        const uncertain = job.uncertain || !status || status >= 500
         if (status === 409) {
           try {
             current = await getOdc(id)
@@ -177,21 +178,22 @@ export function QuotationEditor({
               current.status !== 'RECHAZADA'
             ) {
               // Propagating this state unmounts the editor. Keep the batch until dismissal.
-              setClosedOrder(current)
+              setSummaryOrder(current)
               setFailures((prev) => [
                 ...prev.filter((item) => item.operationId !== operationId),
                 ...batch.slice(index).map((item, offset) => ({
                   ...item,
-                  retry: false,
-                  message:
-                    offset === 0
+                  retry: !!item.uncertain,
+                  message: item.uncertain
+                    ? message
+                    : offset === 0
                       ? 'No se adjuntó. La orden ya no admite cambios.'
                       : 'No procesado porque la orden ya no admite cambios.',
                 })),
               ])
               break
             }
-            if (closedOrder) setClosedOrder(current)
+            if (summaryOrder) setSummaryOrder(current)
             else onChange(current)
           } catch {
             message += ' No pudimos actualizar la orden. Recarga la página.'
@@ -202,8 +204,8 @@ export function QuotationEditor({
           {
             ...job,
             message,
-            retry: !status || status === 409 || status >= 500,
-            uncertain: !status || status >= 500,
+            retry: uncertain || status === 409,
+            uncertain,
           },
         ])
       }
@@ -263,7 +265,7 @@ export function QuotationEditor({
       >
         <strong>{item.file.name}</strong> · {item.message}
       </p>
-      {item.retry && (!closedOrder || item.uncertain) && (
+      {item.retry && (!summaryOrder || item.uncertain) && (
         <Button
           type="button"
           variant="outline"
@@ -278,12 +280,18 @@ export function QuotationEditor({
     </div>
   ))
 
-  if (closedOrder) {
+  if (summaryOrder) {
+    const dismiss = () => {
+      if (busy) return
+      setSummaryOrder(null)
+      onChange(summaryOrder)
+    }
+
     return (
       <Dialog
         open
         onOpenChange={(open) => {
-          if (!open && !busy) onChange(closedOrder)
+          if (!open) dismiss()
         }}
       >
         <DialogContent
@@ -307,7 +315,7 @@ export function QuotationEditor({
           <Button
             type="button"
             disabled={busy}
-            onClick={() => onChange(closedOrder)}
+            onClick={dismiss}
           >
             Ver orden
           </Button>
