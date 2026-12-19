@@ -1108,6 +1108,49 @@ describe('R6: optional quotation editing', () => {
     expect(persist).not.toHaveBeenCalled()
   })
 
+  it('R5,R6: resumes editing and retries the same uncertain upload after rejection during reconciliation', async () => {
+    const { request, onSuccess } = form(draftOdc())
+    const rejected = rejectedOdc()
+    const conflict = () => Response.json({}, { status: 409 })
+    request.mockRejectedValueOnce(new Error('lost response'))
+      .mockResolvedValueOnce(conflict())
+      .mockResolvedValueOnce(Response.json({ ...draftOdc(), status: 'PENDIENTE_ADMIN' }))
+      .mockResolvedValueOnce(conflict())
+      .mockResolvedValueOnce(Response.json(rejected))
+
+    select(file, new File(['pdf'], 'B.pdf', { type: 'application/pdf' }))
+    const summary = within(await screen.findByRole('dialog'))
+    const retry = { name: /reintentar.*Oferta.png/i }
+    fireEvent.click(summary.getByRole('button', retry))
+    await summary.findByText(/operación en curso/i)
+    expect(request.mock.calls.map(([url]) => url)).toEqual([
+      path, path, '/api/odcs/o1', path, '/api/odcs/o1',
+    ])
+    expect(summary.getByText('B.pdf').parentElement?.textContent).toMatch(/no admite cambios/i)
+    expect(summary.queryByRole('button', retry)).toBeTruthy()
+    fireEvent.click(summary.getByRole('button', { name: /ver orden/i }))
+    expect(onSuccess).toHaveBeenCalledWith(rejected)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByLabelText<HTMLInputElement>(picker).disabled).toBe(false)
+    expect(screen.getByText('B.pdf').parentElement?.textContent).toMatch(/no admite cambios/i)
+
+    request.mockResolvedValueOnce(Response.json([added]))
+      .mockResolvedValueOnce(Response.json(added, { status: 201 }))
+    fireEvent.click(screen.getByRole('button', retry))
+    await screen.findByText('Adjuntada')
+    expect(screen.queryByRole('button', retry)).toBeNull()
+    expect(screen.getAllByRole('link', { name: /Oferta.png/ })).toHaveLength(1)
+    expect(screen.getByText('B.pdf')).toBeTruthy()
+    expect(request).toHaveBeenCalledTimes(7)
+    const original = request.mock.calls[0][1]?.body as FormData
+    expect(original.get('operationId')).toBeTruthy()
+    for (const index of [0, 3, 6]) {
+      const body = request.mock.calls[index][1]?.body as FormData
+      expect(body.get('file')).toBe(file)
+      expect(body.get('operationId')).toBe(original.get('operationId'))
+    }
+  })
+
   it('R5,R6: keeps every batch outcome until acknowledgement and retries only the uncertain operation after submission', async () => {
     const { request, onSuccess, persist, submit } = form(draftOdc())
     const uncertain = { id: 'q3', name: 'Incierta.pdf' }
