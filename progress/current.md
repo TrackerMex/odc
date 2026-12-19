@@ -39,6 +39,8 @@ bloqueos: —
   18:43 fix1 iniciado con init verde. R5 en PostgreSQL aislado y después R5/R6 en formulario.
   Backend R5 verde (14 e2e), trazado en 0610cf7. Inicio del lote R5/R6.
   18:49 fix1 → reviewer C2–C6. Init verde, 77 e2e odc- verdes. Informe en progress/impl_odc-quotation-attachments-fix1.md.
+  18:54 fix2 iniciado con init verde. Reproducir el segundo 409 y verificar cierre y reintento en RECHAZADA (R5/R6).
+  18:57 fix2 → reviewer R5/R6. Init verde, 720 pruebas frontend. Ver progress/impl_odc-quotation-attachments-fix2.md.
 ```
 
 ---
