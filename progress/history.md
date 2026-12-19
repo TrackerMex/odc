@@ -1105,3 +1105,14 @@ build/tests/init: investigación con escenario real y sincronización del runtim
 ## 2026-12-18 — Backend de odc-quotation-attachments (#44)
 
 15:52–16:02, rama `feat/odc-quotation-attachments`. Ciclos TDD de asociación, multipart, permisos, retirada, recuperación, DTO y migración 042. Verificación inicial y final en verde. Pasaron 76 pruebas e2e de ODC en PostgreSQL 16 aislado. Contenedor detenido. Contrato y evidencia en `progress/impl_odc-quotation-attachments-backend.md`. Continúan frontend de R6 y revisión.
+
+
+---
+
+## 2026-12-18 — cotizaciones en ODC (#44) — completada
+
+- Rama `feat/odc-quotation-attachments` desde `origin/main` (más el cherry-pick de `init.sh` ejecutable). La spec del 2026-11-13 se marcó aprobada el 2026-12-18 y Alexis confirmó la aprobación en persona ante el reviewer.
+- Subagentes Codex en paneles de herdr: implementer backend (R1–R5, R7 y la API de R6), implementer frontend (R6), dos rondas de corrección y tres revisiones independientes.
+- Revisión 1 RECHAZADA: lote cortado por un 409 con cambio de estado, reintento incierto sin identificar tras el envío y orden de commits C4/C5. Revisión 2 RECHAZADA: diálogo sin salida si la orden vuelve a RECHAZADA durante un reintento. Revisión 3 APROBADA; C4/C5 quedan como excepciones históricas documentadas, sin reescribir el historial.
+- Verificación: `init.sh` verde (34 tooling, 964 backend, 720 frontend, build y lint); 77 e2e en PostgreSQL 16 aislado, incluidas la migración 042 y su rollback. Almacenamiento simulado: Cloudinary no se contactó.
+- Despliegue: aplicar `042-odc-quotations.sql` con respaldo y con escrituras y workers detenidos (ver `progress/impl_odc-quotation-attachments-backend.md`). No se migró ninguna base compartida.

@@ -1,6 +1,6 @@
 # review: odc-quotation-attachments
 Fecha: 2026-12-18T16:14:20-06:00  
-Veredicto: RECHAZADO (segunda revisión, 2026-12-18)
+Veredicto: APROBADO (tercera revisión, 2026-12-18)
 
 Revisión de la feature 44 en `feat/odc-quotation-attachments`, rango `origin/main..a2ea2ae`. Se mantiene `in_progress`. Leí ambos informes, las cuatro piezas de la spec, el historial, los cambios de producción y de pruebas y las seis capturas de 375 y 1440 px. Las verificaciones independientes terminaron con código 0. El almacenamiento se simuló en las pruebas. No se contactó a Cloudinary.
 
@@ -353,3 +353,32 @@ Ran all test suites matching odc-.
 - Usé la imagen local `postgres:16-alpine` con `--pull=never`, sin `DATABASE_URL` en el proceso de Jest y con `ODC_TEST_DATABASE_URL` dirigida a `odc_test` en `127.0.0.1:32772`. Detuve y eliminé el contenedor propio `d9f289689f8b` con sus volúmenes y confirmé su ausencia.
 
 **Veredicto: RECHAZADO.** El único bloqueo es el diálogo que impide continuar en RECHAZADA después del segundo 409.
+
+## Tercera revisión (2026-12-18)
+
+Revisé `origin/main..e0cb644` en `feat/odc-quotation-attachments`, con foco en `c337c09..HEAD` y el informe de fix2.
+
+### Checklist C2–C6
+
+- [x] **C2.** La 44 era la única en curso. Las 43 anteriores tienen referencias a pruebas existentes. `current.md` describe la sesión y el relevo de fix2, e `history.md` conserva los cierres anteriores. Al aprobar queda solo el cambio de estado de la 44, con 44 finalizadas y ninguna en curso.
+- [x] **C3.** El dominio mantiene contratos puros y dependencias internas. Los casos de uso aplican autorización y usan puertos de persistencia y almacenamiento. HTTP y TypeORM implementan el transporte y las transacciones. Fix2 solo modifica el editor en producción.
+- [x] **C4.** R1–R7 aparecen en grupos o casos de prueba. En el rango completo los 16 commits de prueba solo tocan pruebas y los 13 de implementación no las tocan. En fix2, `be52563` añade el caso R5/R6 en `odc-form.test.tsx:1111` antes de `a6e8b7a`, que solo cambia `odc-quotations.tsx`. Se mantiene la excepción histórica de la observación 3.
+- [x] **C5.** Comprobé los nombres de pruebas, archivos y hashes de las siete filas contra el árbol y el historial. Ninguna fila pendiente. Los 13 mensajes de implementación incluyen alcance y R-id. `7776e47` registra R5/R6 inmediatamente después del cambio y `e0cb644` documenta el relevo. Se mantiene la excepción histórica de la observación 4.
+- [x] **C6.** `status: approved` y casilla del 2026-11-13 confirmada por Alexis. `e1c9d20` solo cambió el estado y la marca antes de las pruebas. El texto de R1–R7 sigue intacto.
+
+### Observación 1 de la segunda revisión, resuelta
+
+Repetí la secuencia en memoria con React, JSDOM, el editor, el diálogo y `canEditOdc` reales, una API simulada y un padre que conserva el editor por ID mientras sea editable. En `c337c09`, A perdió la respuesta, B recibió 409 y el GET devolvió PENDIENTE_ADMIN. El reintento de A recibió otro 409 y el GET devolvió RECHAZADA. Tras dos pulsaciones de «Ver orden», el padre mostraba RECHAZADA y el diálogo seguía abierto sin selector ni reintento.
+
+En HEAD, `dismiss` limpia `summaryOrder` y entrega la última orden al padre. El segundo 409 conserva la incertidumbre de A. Tanto Escape como «Ver orden» cerraron el resumen al primer intento y dejaron el selector habilitado en RECHAZADA. A conservó el mismo objeto File y UUID en sus tres envíos. B se envió una sola vez y mantuvo su aviso. La confirmación dejó un único enlace y retiró el reintento de A. La prueba nueva comprueba además la secuencia de siete solicitudes con el formulario real y la lista que ya contiene A.
+
+Pasaron 14/14 ensayos, siete por cada vía de cierre. Además del caso original, probé un 409 intermedio en PRESUPUESTO_APROBADO, salida desde RECHAZADA y vuelta a ella, retorno simulado a BORRADOR, paso de nuevo a no editable, confirmación en el resumen aún no editable y cierre directo en PENDIENTE_ADMIN. Probé listas con y sin A. En estados no editables no apareció el selector. Al cerrar en esos estados se desmonta el editor y termina la conservación local del lote.
+
+El resumen solo permite repetir operaciones inciertas. `UploadQuotationUseCase` exige DIRECTOR_OPS y autoría. Fuera de BORRADOR/RECHAZADA solo consulta `findConfirmed` y devuelve la asociación vigente de la misma operación y huella o responde 409. No reserva ni sube archivos en esa rama. La escritura transaccional sigue comprobando creador, estado y versión. No encontré una vía nueva para adjuntar fuera de los estados permitidos.
+
+### Verificación independiente
+
+- `fnm exec --using v24.24.0 ./init.sh` terminó con código 0 tras añadir el directorio de fnm al PATH. Builds verdes, 34/34 pruebas de herramientas, 964/964 de backend en 87 suites y 720/720 de frontend en 41 archivos. Lint sin errores.
+- `git diff --name-only c337c09..HEAD -- backend/` no devolvió archivos. No correspondía repetir las e2e de PostgreSQL en esta ronda.
+
+**Veredicto: APROBADO.** El bloqueo de R5/R6 quedó resuelto. Feature 44 marcada como `done`.

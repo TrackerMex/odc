@@ -369,7 +369,7 @@
   {
     "id": 44,
     "name": "odc-quotation-attachments",
-    "status": "in_progress",
+    "status": "done",
     "priority": "P1",
     "description": "Permitir adjuntar y consultar varios documentos opcionales de cotización en ODC.",
     "acceptance_criteria": [
