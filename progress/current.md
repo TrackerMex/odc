@@ -29,6 +29,13 @@ agentes lanzados:
   - 16:08 R6 rojo 874d7d6 y 6b6ffc8, 12 casos verdes tras integrar API y controles. Verificación visual en curso.
 siguiente: reviewer C2–C6. Frontend R6 verificado a las 16:10, init verde y seis capturas en progress/impl_odc-quotation-attachments-frontend.md.
 bloqueos: —
+2026-12-18 review-44 (Codex) RECHAZADO → progress/review_odc-quotation-attachments.md
+  C6 confirmado por Alexis en el panel. Fallos: (1) R5/R6 frontend: un 409 con cambio de
+  estado corta el lote, deja archivos sin aviso y desmonta el formulario perdiendo resultados;
+  (2) R5 backend: el control de estado precede a la búsqueda de la operación, así que un
+  reintento tras respuesta perdida + envío recibe 409 sin identificar su resultado;
+  (3) C4: test ce3e716 posterior al feat de R5; (4) C5: trazabilidad registrada al final.
+  Lanzado impl-44-fix1 (Codex exec, backend y luego frontend) → progress/impl_odc-quotation-attachments-fix1.md
 ```
 
 ---
