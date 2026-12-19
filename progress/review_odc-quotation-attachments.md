@@ -1,6 +1,6 @@
 # review: odc-quotation-attachments
 Fecha: 2026-12-18T16:14:20-06:00  
-Veredicto: RECHAZADO
+Veredicto: RECHAZADO (segunda revisión, 2026-12-18)
 
 Revisión de la feature 44 en `feat/odc-quotation-attachments`, rango `origin/main..a2ea2ae`. Se mantiene `in_progress`. Leí ambos informes, las cuatro piezas de la spec, el historial, los cambios de producción y de pruebas y las seis capturas de 375 y 1440 px. Las verificaciones independientes terminaron con código 0. El almacenamiento se simuló en las pruebas. No se contactó a Cloudinary.
 
@@ -314,3 +314,42 @@ Ran all test suites matching odc-.
 8a12265415de0be543bf5d5778d779f3e73b8e5ca7bba504d2df341c5a80fefe
 8a12265415de0be543bf5d5778d779f3e73b8e5ca7bba504d2df341c5a80fefe
 ```
+
+## Segunda revisión (2026-12-18)
+
+**RECHAZADO por R5 y R6.** Si Administración rechaza la orden durante un reintento, el diálogo puede quedar abierto sin forma de volver al editor. La feature 44 permanece en `in_progress`. Revisé `origin/main..921509b` en `feat/odc-quotation-attachments`, incluidos los tres informes y los cambios desde `95540a8`.
+
+### Checklist C2–C6
+
+- [x] **C2.** Solo la 44 está en curso. Las 43 finalizadas tienen al menos una referencia a un archivo de pruebas existente. `current.md` registra la sesión y el relevo de fix1. `history.md` conserva las sesiones cerradas, incluido el cierre de backend. La integración sigue abierta.
+- [x] **C3.** Dominio sin imports de infraestructura y contratos puros. Aplicación autoriza, reutiliza la visibilidad de `GetOdcUseCase` y consume interfaces de persistencia y almacenamiento. Infraestructura implementa los puertos, las transacciones, el parser y la traducción HTTP. La migración 042 es transaccional.
+- [x] **C4.** Verifiqué los R-id en los grupos y casos de las suites HTTP, PostgreSQL, formulario y detalle. Los 15 commits de prueba solo cambian pruebas y los 12 `feat` no las modifican. Se mantienen los ciclos iniciales de la tabla anterior. La observación 3 documenta la excepción.
+- [x] **C5.** Las siete filas vinculan requisitos, pruebas existentes y commits del rango. Ninguna está pendiente. Los 12 `feat` incluyen alcance, descripción y R-id. Ver observación 4 para el registro inicial tardío.
+- [x] **C6.** `requirements.md` tiene `status: approved` y marca del 2026-11-13 confirmada por Alexis en la primera revisión. El único cambio, `e1c9d20`, modificó estado y casilla antes de la primera prueba. R1–R7 permanecen intactos.
+
+### Respuesta a las observaciones
+
+1. **Parcialmente resuelta, bloqueante.** El caso de cinco archivos en `odc-form.test.tsx:1111` comprueba éxito, error de validación, respuesta incierta, conflicto y omisión. Conserva los resultados hasta «Ver orden» y repite únicamente el archivo incierto con su mismo UUID y contenido. El caso termina con una respuesta 201 y la orden todavía en PENDIENTE_ADMIN.
+
+   Reproduje otra secuencia en memoria con React, JSDOM, el `QuotationEditor` y el diálogo reales, una API simulada y un padre que conserva el editor por ID en los dos estados editables, como `odc-form.tsx:729–740`. A pierde la respuesta, B recibe 409 y el GET devuelve PENDIENTE_ADMIN. El reintento de A conserva su UUID y recibe 409. Administración rechaza la orden entre ese POST y el GET de reconciliación, que ya devuelve RECHAZADA. Tras pulsar «Ver orden» dos veces, el padre mostraba RECHAZADA y el diálogo seguía abierto, sin selector ni botón de reintento. Esta transición está permitida en `purchase-order.entity.ts:121–122`.
+
+   En `odc-quotations.tsx:194–206` se guarda la orden editable en `closedOrder` y el 409 pierde la marca de incertidumbre. La condición de la línea 266 oculta el reintento. Las líneas 281–310 mantienen el diálogo abierto y ambas vías de cierre solo llaman a `onChange`. Como RECHAZADA permite editar y el ID permanece igual, el componente sigue montado. Para aprobar debe comprobarse que, en esta secuencia, el usuario puede cerrar el resumen, volver a editar la rechazada y resolver la operación sin duplicarla ni perder los resultados. Recargar descarta el archivo y su clave.
+
+2. **Resuelta.** `UploadQuotationUseCase.execute` comprueba existencia, rol DIRECTOR_OPS y autoría antes de consultar la confirmación. Fuera de BORRADOR/RECHAZADA solo ejecuta la lectura de `findConfirmed`. El cruce exige ticket asociado de cotización, asociación vigente, ODC, creador, operación y huella de nombre saneado, MIME y bytes. Solo devuelve `{id, name}`. La prueba de `odc-quotations.e2e-spec.ts:319–389` distingue dos homónimas tras perder la respuesta y enviar desde otra conexión. Verifica 403 para otro usuario o rol, 409 para operación nueva, pendiente, retirada o con otros bytes, y estabilidad de orden, tickets y cargas. Las escrituras siguen condicionadas por creador, versión y estado en la transacción. Lista y DTO proyectan solo los campos públicos y la descarga valida visibilidad y pertenencia antes de redirigir.
+
+3. **Excepción histórica de C4, sin bloqueo.** El caso de respuesta perdida ya estaba en `7194fe8` antes de `33369f2`. El diff de `ce3e716` cambia la conexión del doble de prueba y conserva las aserciones. El requisito tuvo prueba previa. Ambos ciclos de fix1 también comenzaron con pruebas separadas, según la tabla siguiente.
+
+4. **Excepción histórica de C5, sin bloqueo.** `23282f6` y `a2ea2ae` agruparon el registro inicial, incumpliendo la actualización por ciclo de `docs/verification.md`. La matriz permite reconstruir cada requisito y fix1 registró cada verde en el commit inmediatamente siguiente. Considero cumplido el criterio final de trazabilidad sin reescribir el historial.
+
+| Ciclo verificado | Prueba | Implementación | Matriz |
+|---|---|---|---|
+| R5 en PostgreSQL | `615e15e` | `2e30a69` | `0610cf7` |
+| R5 y R6 en formulario | `efd65d5` | `cc97ed7` | `e6f0c27` |
+
+### Verificación independiente
+
+- `fnm exec --using v24.24.0 ./init.sh` terminó con código 0. Builds de backend y frontend verdes, 34/34 pruebas de herramientas, 964/964 de backend en 87 suites y 719/719 de frontend en 41 archivos. Lint sin errores.
+- En `backend/`, `COREPACK_ENABLE_NETWORK=0 fnm exec --using v24.24.0 corepack pnpm@10.34.6 exec jest --config ./test/jest-e2e.json --runInBand odc-` terminó con código 0. Pasaron 77/77 pruebas en 7/7 suites en 6,826 s, incluidas migración, rollback, concurrencia y recuperación. Almacenamiento simulado.
+- Usé la imagen local `postgres:16-alpine` con `--pull=never`, sin `DATABASE_URL` en el proceso de Jest y con `ODC_TEST_DATABASE_URL` dirigida a `odc_test` en `127.0.0.1:32772`. Detuve y eliminé el contenedor propio `d9f289689f8b` con sus volúmenes y confirmé su ausencia.
+
+**Veredicto: RECHAZADO.** El único bloqueo es el diálogo que impide continuar en RECHAZADA después del segundo 409.
