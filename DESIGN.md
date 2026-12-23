@@ -189,7 +189,7 @@ Cada rol es una utilidad `text-<rol>` de Tailwind declarada en `styles.css` (tam
 
 ## Layout
 
-La aplicación usa un shell con sidebar de 16rem en escritorio, colapsable a 3rem, y una hoja lateral de 18rem en móvil. El contenido ocupa el ancho restante y mantiene una densidad de aplicación administrativa, no de landing page.
+La aplicación usa un shell de dos piezas sobre `--canvas`: sidebar de 232px, colapsable a 3rem, y área de trabajo. Las dos comparten borde de 1px y esquinas exteriores `rounded-container`. Bajo 768px el área de trabajo ocupa toda la pantalla y el sidebar pasa a una hoja lateral de 18rem. El contenido ocupa el ancho restante y mantiene una densidad de aplicación administrativa, no de landing page.
 
 El ritmo parte de una cuadrícula de 0.25rem: controles compactos de 2rem de alto, separaciones de 0.5rem–0.75rem dentro de acciones y 1rem dentro de tarjetas. Las vistas de datos llegan a 1400px o ancho completo; no se centra el contenido en 1200px dejando aire lateral en una herramienta de escritorio de uso diario. Los títulos de página escalan de forma moderada en pantallas pequeñas; las tarjetas y listados conservan su jerarquía sin depender de grandes espacios vacíos.
 
@@ -212,13 +212,15 @@ ODC usa capas suavemente elevadas. Las superficies descansan sobre el color de f
 
 **The Gentle Layer Rule.** Una sombra confirma una capa de trabajo; no se usa para decorar botones, tablas ni cada bloque de contenido.
 
-*Declaradas para el rediseño y todavía sin uso:* `shadow-block` (bloques inversos) y `shadow-mark` (marca), con variante oscura. Ver `design-system/odc/MASTER.md` §11.
+`shadow-mark` pertenece solo a la marca del sidebar y tiene variante oscura.
+
+*Declarada para el rediseño y todavía sin uso:* `shadow-block` (bloques inversos), también con variante oscura. Ver `design-system/odc/MASTER.md` §11.
 
 ## Shapes
 
 Los controles tienen esquinas cerradas y consistentes: botones, campos y áreas de interacción usan una curva de 0.375rem; tarjetas y diálogos llegan a 0.625rem; los badges, a 0.25rem. Un radio amplio sobre un control de 2rem produce una cápsula, lectura de app de consumo que no corresponde a una herramienta financiera. Los bordes son finos y de bajo contraste, a menudo sustituidos por un anillo sutil. Las superficies no usan recortes angulosos ni formas expresivas.
 
-*Declarados para el rediseño y todavía sin uso:* `rounded-container` (1.5rem, contenedor de la app) y `rounded-tile` (0.875rem, tiles internos). Ver `design-system/odc/MASTER.md` §11.
+El shell usa dos radios propios: `rounded-container` (1.5rem) en las esquinas exteriores del contenedor de la app y `rounded-tile` (0.875rem) en la marca; este último queda también para los tiles internos del rediseño. Ver `design-system/odc/MASTER.md` §11.
 
 ## Components
 
@@ -245,18 +247,20 @@ Los controles tienen esquinas cerradas y consistentes: botones, campos y áreas 
 
 **Character:** controles discretos que se vuelven explícitos sólo durante la interacción.
 
-- **Style:** 2rem de alto, fondo de entrada al 50%, sin borde fuerte y esquinas de 0.375rem.
+- **Style:** 2rem de alto, fondo transparente, borde de 1px en `--input` (≥ 3:1 en ambos temas) y esquinas de 0.375rem. Lo comparten campo, área de texto y selector.
 - **Focus:** el borde toma el color de anillo y aparece un anillo de 3px al 30%.
-- **Error / Disabled:** el error usa rojo y anillo atenuado; el estado deshabilitado reduce opacidad y bloquea interacción.
+- **Error / Disabled:** el error usa borde `--destructive` completo y anillo atenuado; el estado deshabilitado conserva el borde, cambia a relleno `--muted` con texto atenuado y bloquea la interacción. No se atenúa el control completo con opacidad.
 - **Validación:** en `blur`, no solo al enviar. El mensaje de error va junto al campo y se anuncia con `role="alert"`; nunca un borde rojo sin texto ni un resumen únicamente al inicio del formulario.
 
 ### Navigation
 
 **Character:** navegación lateral compacta, utilitaria y adaptable.
 
-- **Style:** sidebar de fondo propio, etiquetas de 0.75rem y acciones de menú con radio de 0.75rem.
-- **State:** hover, activo y expandido usan superficie de sidebar; el estado activo añade peso medio.
-- **Responsive:** en escritorio se colapsa a iconos; en móvil se presenta como hoja lateral.
+- **Style:** sidebar sobre `--sidebar`, etiquetas de 0.75rem y acciones de menú con radio de 0.625rem. La marca va sobre `--sidebar-primary`.
+- **State:** hover y activo usan `--sidebar-accent`; el activo añade peso medio y `aria-current="page"`.
+- **Contador:** «Mis tareas» muestra las tareas pendientes de todos los meses («99+» como máximo visible). Sin dato o con cero no muestra número.
+- **Barra superior:** fija, de 64px (58px bajo 768px), con alternar navegación, ubicación, «Nueva orden» (solo Operaciones), notificaciones, tema y usuario con rol legible. El título de ubicación se recorta antes de mover los controles.
+- **Responsive:** en escritorio se colapsa a iconos; bajo 768px es un diálogo modal cerrado por defecto que se cierra al navegar, y la barra muestra solo iconos e iniciales en áreas de 44×44px.
 
 ### Status Badges
 

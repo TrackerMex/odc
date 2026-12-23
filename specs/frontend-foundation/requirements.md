@@ -203,6 +203,12 @@ tags: [harness, spec]
 - Tests end-to-end de navegador — solo Vitest + Testing Library, según
   `docs/conventions.md`.
 
+## Enmiendas posteriores a la aprobación
+
+| Fecha | Requisito | Cambio | Autoriza |
+|---|---|---|---|
+| 2026-12-23 | R11 | [[../redesign-layout-shell/requirements\|redesign-layout-shell]] (feature 47) mueve el nombre y el rol del usuario del pie del sidebar a la barra superior, y muestra el rol con nombre legible («Operaciones», «Administración» o «Dirección General») en lugar del código interno. En `app-layout.test.tsx`, «renders the user fullName and role…» pasa de `getByText(user.role)` a `getByText('Operaciones')`. | Aprobación de la spec de la feature 47 (D3 y D4) |
+
 ## Aprobación
 
 - [X] Aprobado por humano (fecha: 2026-07-22) ← gate obligatorio antes de implementar

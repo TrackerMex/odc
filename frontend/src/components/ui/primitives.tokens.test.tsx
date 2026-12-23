@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogTitle } from './dialog'
 import { FieldError } from './field'
 import { Input } from './input'
 import { Select, SelectTrigger, SelectValue } from './select'
+import { SidebarInput } from './sidebar'
 import {
   Table,
   TableBody,
@@ -233,4 +234,96 @@ describe('R12: diálogo con --radius-card, padding 1.25rem y shadow-xl', () => {
     renderDialog()
     expect(screen.getByRole('button', { name: 'Cerrar' })).toBeTruthy()
   })
+})
+
+// Los cuatro controles compartidos de redesign-layout-shell R11-R13.
+const SHARED_CONTROLS = [
+  ['Input', <Input key="control" />, 'input'],
+  ['Textarea', <Textarea key="control" />, 'textarea'],
+  ['SidebarInput', <SidebarInput key="control" />, 'sidebar-input'],
+  [
+    'SelectTrigger',
+    <Select key="control">
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+    </Select>,
+    'select-trigger',
+  ],
+] as const
+
+const controlTokens = (control: React.ReactNode, slot: string) => {
+  const { container } = render(control)
+  return utilityTokens(
+    classesOf(container.querySelector(`[data-slot="${slot}"]`)),
+  )
+}
+
+describe('redesign-layout-shell R11: contorno visible en reposo', () => {
+  it.each(SHARED_CONTROLS)(
+    '%s dibuja el borde --input y no lleva relleno propio',
+    (_name, control, slot) => {
+      const tokens = controlTokens(control, slot)
+      expect(tokens).toContain('border')
+      expect(tokens).toContain('border-input')
+      expect(tokens).not.toContain('border-transparent')
+      expect(tokens.filter((token) => /^(dark:)?bg-/.test(token))).toEqual([
+        'bg-transparent',
+      ])
+    },
+  )
+})
+
+describe('redesign-layout-shell R12: contorno conservado al deshabilitar', () => {
+  it.each(SHARED_CONTROLS)(
+    '%s conserva el borde y se distingue por relleno, texto y cursor',
+    (_name, control, slot) => {
+      const tokens = controlTokens(control, slot)
+      expect(tokens).toContain('border-input')
+      expect(tokens).toContain('disabled:bg-muted')
+      expect(tokens).toContain('disabled:text-muted-foreground')
+      expect(tokens).toContain('disabled:cursor-not-allowed')
+      expect(
+        tokens.filter((token) =>
+          // pointer-events-none impediría que el cursor llegara a verse.
+          /^disabled:(opacity|border|pointer-events)-/.test(token),
+        ),
+      ).toEqual([])
+    },
+  )
+})
+
+describe('redesign-layout-shell R13: contorno inválido y con foco', () => {
+  it.each(SHARED_CONTROLS)(
+    '%s usa --destructive a opacidad completa cuando es inválido',
+    (_name, control, slot) => {
+      const tokens = controlTokens(control, slot)
+      expect(tokens).toContain('aria-invalid:border-destructive')
+      expect(
+        tokens.filter((token) => /border-destructive\/\d+$/.test(token)),
+      ).toEqual([])
+    },
+  )
+
+  it.each(SHARED_CONTROLS)(
+    '%s usa --ring y un anillo de 3px con foco visible',
+    (_name, control, slot) => {
+      const tokens = controlTokens(control, slot)
+      expect(tokens).toContain('focus-visible:border-ring')
+      expect(tokens).toContain('focus-visible:ring-3')
+    },
+  )
+
+  it.each(SHARED_CONTROLS)(
+    '%s combina borde --ring y anillo --destructive si es inválido y tiene foco',
+    (_name, control, slot) => {
+      const tokens = controlTokens(control, slot)
+      expect(tokens).toContain('aria-invalid:focus-visible:border-ring')
+      expect(tokens).toContain('aria-invalid:focus-visible:ring-destructive/20')
+      // En oscuro la clase suelta de inválido empata en especificidad.
+      expect(tokens).toContain(
+        'dark:aria-invalid:focus-visible:ring-destructive/40',
+      )
+    },
+  )
 })

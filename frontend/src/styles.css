@@ -74,7 +74,7 @@
   --sidebar-border: oklch(0.9422 0.0040 106.48);
   --sidebar-ring: oklch(0.1913 0 0);
   /* Superficie inversa: bloques casi negros de KPIs, stepper y resumen de
-     compra, con tiles y deltas propios. Sin uso todavía (features 47-49). */
+     compra, con tiles y deltas propios. Sin uso todavía (features 48-49). */
   --inverse: oklch(0.2178 0 0);
   --inverse-foreground: oklch(1 0 0);
   --inverse-muted-foreground: oklch(0.7339 0.0043 106.50);
@@ -181,7 +181,7 @@
   --radius-xl: calc(var(--radius) + 4px);
   --radius-card: 0.625rem;
   --radius-badge: 0.25rem;
-  /* Radios del rediseño 2026, aún sin uso (features 47-49): contenedor de la
+  /* Radios del rediseño 2026: contenedor de la
      app y tiles internos. Los de arriba no cambian (decisión D2). */
   --radius-container: 1.5rem;
   --radius-tile: 0.875rem;
@@ -313,7 +313,7 @@ body {
 }
 
 .odc-app-shell [data-slot='sidebar-inner'] {
-  background: var(--card);
+  background: var(--sidebar);
 }
 
 .odc-app-shell {

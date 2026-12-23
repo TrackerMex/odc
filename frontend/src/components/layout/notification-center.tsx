@@ -84,7 +84,7 @@ export function NotificationCenter() {
       >
         <BellIcon aria-hidden="true" />
         {feed.unreadCount > 0 && (
-          <span className="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-4 font-semibold text-white">
+          <span className="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-4 font-semibold text-background">
             {feed.unreadCount > 99 ? '99+' : feed.unreadCount}
           </span>
         )}
