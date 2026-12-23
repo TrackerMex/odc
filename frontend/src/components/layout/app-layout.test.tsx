@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import {
   getExecutiveTasks,
@@ -599,5 +599,76 @@ describe('redesign-layout-shell R8: convivencia y teclado', () => {
     expect(count).toContain('bg-destructive')
     expect(count).toContain('text-background')
     expect(count).not.toContain('text-white')
+  })
+})
+
+describe('redesign-layout-shell R9: sidebar en teléfono', () => {
+  const desktopWidth = window.innerWidth
+
+  beforeEach(() => {
+    window.innerWidth = 375
+  })
+  afterEach(() => {
+    window.innerWidth = desktopWidth
+  })
+
+  const toggle = () =>
+    within(headerElement()).getByRole('button', { name: 'Alternar navegación' })
+
+  const openNavigation = async () => {
+    toggle().focus()
+    fireEvent.click(toggle())
+    return screen.findByRole('dialog')
+  }
+
+  it('empieza cerrado y se abre con «Alternar navegación»', async () => {
+    renderAppLayout()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Mis tareas' })).toBeNull()
+
+    const dialog = await openNavigation()
+    expect(
+      within(dialog).getByRole('link', { name: 'Mis tareas' }),
+    ).toBeTruthy()
+    await vi.waitFor(() =>
+      expect(dialog.contains(document.activeElement)).toBe(true),
+    )
+  })
+
+  it('tiene nombre y descripción en español', async () => {
+    renderAppLayout()
+    const dialog = await openNavigation()
+    const text = (attribute: string) =>
+      document.getElementById(dialog.getAttribute(attribute)!)?.textContent
+    expect(text('aria-labelledby')).toBe('Navegación')
+    expect(text('aria-describedby')).toBe(
+      'Destinos de ODC disponibles para tu rol.',
+    )
+  })
+
+  it.each([
+    [
+      'Escape',
+      (dialog: HTMLElement) => fireEvent.keyDown(dialog, { key: 'Escape' }),
+    ],
+    [
+      '«Cerrar navegación»',
+      (dialog: HTMLElement) =>
+        fireEvent.click(
+          within(dialog).getByRole('button', { name: 'Cerrar navegación' }),
+        ),
+    ],
+  ])('al cerrar con %s devuelve el foco al botón', async (_name, close) => {
+    renderAppLayout()
+    close(await openNavigation())
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await vi.waitFor(() => expect(document.activeElement).toBe(toggle()))
+  })
+
+  it('al activar un enlace cierra el diálogo', async () => {
+    renderAppLayout()
+    const dialog = await openNavigation()
+    fireEvent.click(within(dialog).getByRole('link', { name: 'Mis tareas' }))
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 })
