@@ -399,7 +399,7 @@
   {
     "id": 47,
     "name": "redesign-layout-shell",
-    "status": "pending",
+    "status": "in_progress",
     "priority": "P2",
     "depends_on": [
       46
