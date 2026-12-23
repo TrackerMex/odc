@@ -292,3 +292,38 @@ describe('redesign-layout-shell R12: contorno conservado al deshabilitar', () =>
     },
   )
 })
+
+describe('redesign-layout-shell R13: contorno inválido y con foco', () => {
+  it.each(SHARED_CONTROLS)(
+    '%s usa --destructive a opacidad completa cuando es inválido',
+    (_name, control, slot) => {
+      const tokens = controlTokens(control, slot)
+      expect(tokens).toContain('aria-invalid:border-destructive')
+      expect(
+        tokens.filter((token) => /border-destructive\/\d+$/.test(token)),
+      ).toEqual([])
+    },
+  )
+
+  it.each(SHARED_CONTROLS)(
+    '%s usa --ring y un anillo de 3px con foco visible',
+    (_name, control, slot) => {
+      const tokens = controlTokens(control, slot)
+      expect(tokens).toContain('focus-visible:border-ring')
+      expect(tokens).toContain('focus-visible:ring-3')
+    },
+  )
+
+  it.each(SHARED_CONTROLS)(
+    '%s combina borde --ring y anillo --destructive si es inválido y tiene foco',
+    (_name, control, slot) => {
+      const tokens = controlTokens(control, slot)
+      expect(tokens).toContain('aria-invalid:focus-visible:border-ring')
+      expect(tokens).toContain('aria-invalid:focus-visible:ring-destructive/20')
+      // En oscuro la clase suelta de inválido empata en especificidad.
+      expect(tokens).toContain(
+        'dark:aria-invalid:focus-visible:ring-destructive/40',
+      )
+    },
+  )
+})

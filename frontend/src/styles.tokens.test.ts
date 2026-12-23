@@ -1132,3 +1132,15 @@ describe('redesign-layout-shell R12: contraste del control deshabilitado', () =>
     },
   )
 })
+
+describe('redesign-layout-shell R13: contraste del contorno inválido y con foco', () => {
+  it.each(
+    inBothThemes(
+      ['--destructive', '--ring'].flatMap((border) =>
+        CONTROL_SURFACES.map((surface) => [border, surface] as const),
+      ),
+    ),
+  )('%s %s sobre %s alcanza 3:1', (themeName, border, surface) => {
+    expect(tokenRatio(themeName, border, surface)).toBeGreaterThanOrEqual(3)
+  })
+})
