@@ -1,3 +1,4 @@
+import { useEffect, useId, useState } from 'react'
 import type { ComponentProps } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import {
@@ -9,6 +10,7 @@ import {
 } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 
+import { getExecutiveTasks, ODC_MUTATED_EVENT } from '@/lib/api'
 import { NavUser } from '@/components/nav-user'
 import {
   Sidebar,
@@ -18,6 +20,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -34,6 +37,28 @@ type NavigationItemProps = {
   isActive: boolean
   title: string
   href: '/' | '/tasks' | '/odcs/new' | '/monthly-summary'
+  pending?: number
+}
+
+// Tareas accionables de todos los meses. Sin `month` el backend cuenta solo el
+// mes en curso y ocultaría los pendientes anteriores.
+function usePendingTasks() {
+  const [total, setTotal] = useState(0)
+
+  useEffect(() => {
+    const refresh = async () => {
+      setTotal((await getExecutiveTasks(1, { month: 'all' })).total)
+    }
+    void refresh()
+    window.addEventListener('focus', refresh)
+    window.addEventListener(ODC_MUTATED_EVENT, refresh)
+    return () => {
+      window.removeEventListener('focus', refresh)
+      window.removeEventListener(ODC_MUTATED_EVENT, refresh)
+    }
+  }, [])
+
+  return total
 }
 
 function NavigationItem({
@@ -41,25 +66,45 @@ function NavigationItem({
   icon: Icon,
   isActive,
   title,
+  pending = 0,
 }: NavigationItemProps) {
+  const pendingId = useId()
+
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
         render={<Link to={href} viewTransition />}
         isActive={isActive}
         aria-current={isActive ? 'page' : undefined}
+        aria-describedby={pending ? pendingId : undefined}
         tooltip={title}
         className="h-11 rounded-md"
       >
         <Icon aria-hidden="true" />
         <span>{title}</span>
       </SidebarMenuButton>
+      {pending ? (
+        <>
+          <SidebarMenuBadge
+            aria-hidden="true"
+            className="right-2 rounded-full bg-sidebar-primary px-2 text-sidebar-primary-foreground peer-hover/menu-button:text-sidebar-primary-foreground peer-data-active/menu-button:text-sidebar-primary-foreground peer-data-[size=default]/menu-button:top-3"
+          >
+            {pending > 99 ? '99+' : pending}
+          </SidebarMenuBadge>
+          <span id={pendingId} className="sr-only">
+            {pending === 1
+              ? '1 tarea pendiente en todos los meses'
+              : `${pending} tareas pendientes en todos los meses`}
+          </span>
+        </>
+      ) : null}
     </SidebarMenuItem>
   )
 }
 
 export function AppSidebar({ pathname = '', user, ...props }: AppSidebarProps) {
   const canManageOrders = user.role === 'DIRECTOR_OPS'
+  const pendingTasks = usePendingTasks()
 
   return (
     <Sidebar
@@ -107,6 +152,7 @@ export function AppSidebar({ pathname = '', user, ...props }: AppSidebarProps) {
                 href="/tasks"
                 isActive={pathname === '/tasks'}
                 title="Mis tareas"
+                pending={pendingTasks}
               />
               {canManageOrders ? (
                 <NavigationItem
