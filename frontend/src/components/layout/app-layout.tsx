@@ -1,9 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ChevronRightIcon } from 'lucide-react'
+import { ChevronRightIcon, PlusIcon } from 'lucide-react'
 import { AppSidebar } from '@/components/layout/app-sidebar'
 import { NotificationCenter } from '@/components/layout/notification-center'
 import { ThemeToggle } from '@/lib/theme'
+import { buttonVariants } from '@/components/ui/button'
 import {
   SidebarInset,
   SidebarProvider,
@@ -11,7 +12,13 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 
-function AppHeader({ pathname }: { pathname: string }) {
+function AppHeader({
+  pathname,
+  user,
+}: {
+  pathname: string
+  user: { fullName: string; email: string; role: string }
+}) {
   const { isMobile, open, openMobile } = useSidebar()
   const title =
     pathname === '/tasks'
@@ -52,7 +59,20 @@ function AppHeader({ pathname }: { pathname: string }) {
           </ol>
         </nav>
       </div>
-      <div className="flex items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1">
+        {user.role === 'DIRECTOR_OPS' ? (
+          <Link
+            to="/odcs/new"
+            viewTransition
+            aria-label="Crear nueva orden"
+            className={buttonVariants({
+              className: 'max-md:size-11 max-md:px-0 md:mr-2',
+            })}
+          >
+            <PlusIcon aria-hidden="true" />
+            <span className="max-md:sr-only">Nueva orden</span>
+          </Link>
+        ) : null}
         <NotificationCenter />
         <ThemeToggle />
       </div>
@@ -76,7 +96,7 @@ export function AppLayout({
     >
       <AppSidebar user={user} pathname={pathname} />
       <SidebarInset className="min-w-0 bg-background md:my-2.5 md:mr-2.5 md:rounded-r-container md:border md:border-l-0">
-        <AppHeader pathname={pathname} />
+        <AppHeader pathname={pathname} user={user} />
         <div className="odc-route-content flex min-h-0 min-w-0 flex-1 flex-col">
           {children}
         </div>
