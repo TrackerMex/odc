@@ -64,12 +64,12 @@ export function AppSidebar({ pathname = '', user, ...props }: AppSidebarProps) {
   return (
     <Sidebar
       collapsible="icon"
-      className="border-r-0 p-2.5 group-data-[collapsible=icon]:px-1 [&_[data-slot=sidebar-inner]]:rounded-lg [&_[data-slot=sidebar-inner]]:border"
+      className="border-r-0 py-2.5 pr-0 pl-2.5 group-data-[collapsible=icon]:pl-1 [&_[data-slot=sidebar-inner]]:rounded-l-container [&_[data-slot=sidebar-inner]]:border"
       {...props}
     >
       <SidebarHeader className="gap-0 px-3 pt-6 pb-0 group-data-[collapsible=icon]:px-0">
         <div className="flex min-w-0 items-center gap-2.5 px-1 pb-6 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
-          <div className="flex h-10 w-9 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground group-data-[collapsible=icon]:size-8">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-tile bg-sidebar-primary text-sidebar-primary-foreground shadow-mark group-data-[collapsible=icon]:size-8">
             <ClipboardListIcon className="size-5" aria-hidden="true" />
           </div>
           <div className="min-w-0 group-data-[collapsible=icon]:hidden">

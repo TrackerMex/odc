@@ -25,7 +25,7 @@ function AppHeader({ pathname }: { pathname: string }) {
             : 'Resumen ejecutivo'
 
   return (
-    <header className="sticky top-0 z-20 flex h-[58px] shrink-0 items-center justify-between gap-3 border-b bg-card px-3 md:h-16 md:px-6">
+    <header className="sticky top-0 z-20 flex h-[58px] shrink-0 items-center justify-between gap-3 border-b bg-card px-3 md:h-16 md:rounded-tr-container md:px-6">
       <div className="flex min-w-0 items-center gap-3">
         <SidebarTrigger
           className="size-11 shrink-0 md:size-9"
@@ -71,11 +71,11 @@ export function AppLayout({
 }) {
   return (
     <SidebarProvider
-      className="odc-app-shell"
+      className="odc-app-shell bg-canvas"
       style={{ '--sidebar-width': '232px' } as CSSProperties}
     >
       <AppSidebar user={user} pathname={pathname} />
-      <SidebarInset className="min-w-0 bg-card md:my-2.5 md:mr-2.5 md:rounded-lg md:border md:shadow-none">
+      <SidebarInset className="min-w-0 bg-background md:my-2.5 md:mr-2.5 md:rounded-r-container md:border md:border-l-0">
         <AppHeader pathname={pathname} />
         <div className="odc-route-content flex min-h-0 min-w-0 flex-1 flex-col">
           {children}
