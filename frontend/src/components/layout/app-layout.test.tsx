@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { getExecutiveTasks, logout, ODC_MUTATED_EVENT } from '@/lib/api'
 import type * as ApiModule from '@/lib/api'
 import { useSessionStore } from '@/stores/session.store'
@@ -393,5 +393,92 @@ describe('redesign-layout-shell R4: contador de tareas', () => {
     )
     expect(sidebarRoot().getAttribute('data-state')).toBe('collapsed')
     expect(tasksDescription()).toBe('7 tareas pendientes en todos los meses')
+  })
+})
+
+describe('redesign-layout-shell R5: contador sin dato', () => {
+  type Page = Awaited<ReturnType<typeof getExecutiveTasks>>
+
+  // Cada petición queda abierta hasta que la prueba la resuelve o la rechaza.
+  function deferRequests() {
+    const requests: Array<{
+      resolve: (page: Page) => void
+      reject: (error: Error) => void
+    }> = []
+    vi.mocked(getExecutiveTasks).mockImplementation(
+      () =>
+        new Promise((resolve, reject) => {
+          requests.push({ resolve, reject })
+        }),
+    )
+    return requests
+  }
+
+  const refresh = () =>
+    act(async () => window.dispatchEvent(new Event('focus')))
+
+  function expectNoCount() {
+    expect(visibleCount()).toBeNull()
+    expect(tasksDescription()).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+  }
+
+  it('no muestra número ni descripción mientras la primera petición está pendiente', () => {
+    deferRequests()
+    renderAppLayout()
+    expectNoCount()
+  })
+
+  it('no muestra número ni descripción con cero tareas', async () => {
+    const requests = deferRequests()
+    renderAppLayout()
+    await act(async () => requests[0].resolve(tasksPage(0)))
+    expectNoCount()
+  })
+
+  it('no muestra número, descripción ni error si la petición falla', async () => {
+    const requests = deferRequests()
+    renderAppLayout()
+    await act(async () => requests[0].reject(new Error('sin red')))
+    expectNoCount()
+  })
+
+  it('retira el número anterior si una actualización falla', async () => {
+    const requests = deferRequests()
+    renderAppLayout()
+    await act(async () => requests[0].resolve(tasksPage(5)))
+    expect(visibleCount()?.textContent).toBe('5')
+
+    await refresh()
+    await act(async () => requests[1].reject(new Error('sin red')))
+    expectNoCount()
+  })
+
+  it('descarta la respuesta que llega después de otra más reciente', async () => {
+    const requests = deferRequests()
+    renderAppLayout()
+    await refresh()
+    await act(async () => requests[1].resolve(tasksPage(2)))
+    await act(async () => requests[0].resolve(tasksPage(9)))
+    expect(visibleCount()?.textContent).toBe('2')
+  })
+
+  it('descarta el fallo que llega después de una respuesta más reciente', async () => {
+    const requests = deferRequests()
+    renderAppLayout()
+    await refresh()
+    await act(async () => requests[1].resolve(tasksPage(2)))
+    await act(async () => requests[0].reject(new Error('sin red')))
+    expect(visibleCount()?.textContent).toBe('2')
+  })
+
+  it('deja de pedir y no falla al desmontar con una petición abierta', async () => {
+    const requests = deferRequests()
+    const { unmount } = renderAppLayout()
+    unmount()
+    await act(async () => requests[0].reject(new Error('sin red')))
+    window.dispatchEvent(new Event('focus'))
+    window.dispatchEvent(new Event(ODC_MUTATED_EVENT))
+    expect(getExecutiveTasks).toHaveBeenCalledTimes(1)
   })
 })
