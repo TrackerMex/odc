@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { ApiError } from '@/lib/api'
 import type { Odc, Supplier } from '@/lib/odc'
@@ -37,6 +37,7 @@ function rejectedOdc(): Odc {
     observations: null,
     createdAt: '2026-07-22T12:00:00.000Z',
     updatedAt: '2026-07-22T12:00:00.000Z',
+    quotations: [],
     history: [],
   }
 }
@@ -1000,5 +1001,192 @@ describe('R8: progressive comments, dense fields and total hierarchy', () => {
         .getByRole('button', { name: /guardar como borrador/i })
         .closest('[data-slot="card-footer"]'),
     ).toBeTruthy()
+  })
+})
+
+describe('R6: optional quotation editing', () => {
+  const path = '/api/odcs/o1/quotations'
+  const existing = { id: 'q1', name: 'Original.pdf' }
+  const added = { id: 'q2', name: 'Oferta.png' }
+  const file = new File(['png'], added.name, { type: 'image/png' })
+  const picker = /añadir cotizaciones/i
+  const select = (...files: File[]) =>
+    fireEvent.change(screen.getByLabelText(picker), { target: { files } })
+
+  function form(initialOdc?: Odc, actor = user) {
+    const persist = vi.fn()
+    const submit = vi.fn()
+    const onSuccess = vi.fn()
+    vi.stubGlobal('fetch', vi.fn())
+    render(<OdcForm user={actor} suppliers={suppliers} initialOdc={initialOdc}
+      persist={persist} submit={submit} onSuccess={onSuccess} />)
+    return { persist, submit, onSuccess, request: vi.mocked(fetch) }
+  }
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('requires explicit saving before selection', () => {
+    const { persist } = form()
+    expect(screen.getByText(/guarda.*borrador.*cotizaciones/i)).toBeTruthy()
+    expect(screen.queryByLabelText(picker)).toBeNull()
+    expect(persist).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [draftOdc(), { ...user, id: 'other' }],
+    [rejectedOdc(), { ...user, role: 'ADMINISTRACION' }],
+    [{ ...draftOdc(), status: 'PENDIENTE_ADMIN' }, user],
+  ] as const)('hides editing outside ownership, role or state (%#)', (order, actor) => {
+    form({ ...order, quotations: [existing] }, actor)
+    expect(screen.queryByLabelText(picker)).toBeNull()
+    expect(screen.queryByRole('button', { name: /retirar/i })).toBeNull()
+  })
+
+  it('serializes individual uploads, preserves historical VAT and reports partial failure', async () => {
+    const order = { ...draftOdc(), quotations: [existing], vatRateBps: 0, vatCents: 0 }
+    const { request, persist, submit, onSuccess } = form(order)
+    let resolveFirst!: (response: Response) => void
+    const first = new Promise<Response>((resolve) => { resolveFirst = resolve })
+    request.mockReturnValueOnce(first)
+      .mockResolvedValueOnce(Response.json({ message: ['invalid'] }, { status: 400 }))
+    expect(screen.getByLabelText<HTMLInputElement>(picker).multiple).toBe(true)
+    select(file, new File(['bad'], 'Firma.pdf', { type: 'application/pdf' }))
+    await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(1))
+    resolveFirst(Response.json(added, { status: 201 }))
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Firma.pdf.*PDF/i)
+    expect(screen.getByRole('link', { name: /Oferta.png/ })).toBeTruthy()
+    expect(onSuccess).toHaveBeenCalledWith({ ...order, quotations: [existing, added] })
+    const keys = request.mock.calls.map(([url, init]) => {
+      expect(url).toBe(path)
+      expect(init).toMatchObject({ method: 'POST', credentials: 'include' })
+      const body = init?.body as FormData
+      expect([...body.keys()].sort()).toEqual(['file', 'operationId'])
+      expect(body.get('file')).toBeInstanceOf(File)
+      expect(body.get('operationId')).toMatch(/^[\da-f-]{14}4[\da-f-]{21}$/i)
+      return body.get('operationId')
+    })
+    expect(new Set(keys).size).toBe(2)
+    expect(persist).not.toHaveBeenCalled()
+    expect(submit).not.toHaveBeenCalled()
+  })
+
+  it('rejects empty, oversized and unsupported files locally', async () => {
+    const { request } = form(draftOdc())
+    select(new File([], 'vacío.pdf', { type: 'application/pdf' }),
+      new File(['x'], 'texto.txt', { type: 'text/plain' }),
+      new File([new ArrayBuffer(10485761)], 'grande.png', { type: 'image/png' }))
+    await vi.waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(3))
+    expect(request).not.toHaveBeenCalled()
+  })
+
+  it('reconciles and retries an uncertain rejected-order upload with the same key', async () => {
+    const { request, persist } = form(rejectedOdc())
+    request.mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(Response.json([added]))
+      .mockResolvedValueOnce(Response.json(added, { status: 201 }))
+    select(file)
+    fireEvent.click(await screen.findByRole('button', { name: /reintentar.*Oferta.png/i }))
+    await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(3))
+    expect(request.mock.calls[1][0]).toBe(path)
+    const bodies = [0, 2].map(i => request.mock.calls[i][1]?.body as FormData)
+    expect(bodies[0].get('operationId')).toBe(bodies[1].get('operationId'))
+    expect(screen.getAllByRole('link', { name: /Oferta.png/ })).toHaveLength(1)
+    expect(persist).not.toHaveBeenCalled()
+  })
+
+  it.each([true, false])('refreshes after removal even on response loss (%s)', async (lost) => {
+    const { request, persist } = form({ ...rejectedOdc(), quotations: [existing, added] })
+    if (lost) request.mockRejectedValueOnce(new Error('offline'))
+    else request.mockResolvedValueOnce(new Response(null, { status: 204 }))
+    request.mockResolvedValueOnce(Response.json([added]))
+    fireEvent.click(screen.getByRole('button', { name: /retirar.*Original.pdf/i }))
+    await vi.waitFor(() => expect(screen.queryByRole('link', { name: /Original.pdf/ })).toBeNull())
+    expect(request).toHaveBeenCalledWith(path + '/q1', expect.objectContaining({ method: 'DELETE', credentials: 'include' }))
+    expect(request.mock.calls[1][0]).toBe(path)
+    expect(screen.getByRole('link', { name: /Oferta.png/ })).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(persist).not.toHaveBeenCalled()
+  })
+
+  it('R5,R6: resumes editing and retries the same uncertain upload after rejection during reconciliation', async () => {
+    const { request, onSuccess } = form(draftOdc())
+    const rejected = rejectedOdc()
+    const conflict = () => Response.json({}, { status: 409 })
+    request.mockRejectedValueOnce(new Error('lost response'))
+      .mockResolvedValueOnce(conflict())
+      .mockResolvedValueOnce(Response.json({ ...draftOdc(), status: 'PENDIENTE_ADMIN' }))
+      .mockResolvedValueOnce(conflict())
+      .mockResolvedValueOnce(Response.json(rejected))
+
+    select(file, new File(['pdf'], 'B.pdf', { type: 'application/pdf' }))
+    const summary = within(await screen.findByRole('dialog'))
+    const retry = { name: /reintentar.*Oferta.png/i }
+    fireEvent.click(summary.getByRole('button', retry))
+    await summary.findByText(/operación en curso/i)
+    expect(request.mock.calls.map(([url]) => url)).toEqual([
+      path, path, '/api/odcs/o1', path, '/api/odcs/o1',
+    ])
+    expect(summary.getByText('B.pdf').parentElement?.textContent).toMatch(/no admite cambios/i)
+    expect(summary.queryByRole('button', retry)).toBeTruthy()
+    fireEvent.click(summary.getByRole('button', { name: /ver orden/i }))
+    expect(onSuccess).toHaveBeenCalledWith(rejected)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByLabelText<HTMLInputElement>(picker).disabled).toBe(false)
+    expect(screen.getByText('B.pdf').parentElement?.textContent).toMatch(/no admite cambios/i)
+
+    request.mockResolvedValueOnce(Response.json([added]))
+      .mockResolvedValueOnce(Response.json(added, { status: 201 }))
+    fireEvent.click(screen.getByRole('button', retry))
+    await screen.findByText('Adjuntada')
+    expect(screen.queryByRole('button', retry)).toBeNull()
+    expect(screen.getAllByRole('link', { name: /Oferta.png/ })).toHaveLength(1)
+    expect(screen.getByText('B.pdf')).toBeTruthy()
+    expect(request).toHaveBeenCalledTimes(7)
+    const original = request.mock.calls[0][1]?.body as FormData
+    expect(original.get('operationId')).toBeTruthy()
+    for (const index of [0, 3, 6]) {
+      const body = request.mock.calls[index][1]?.body as FormData
+      expect(body.get('file')).toBe(file)
+      expect(body.get('operationId')).toBe(original.get('operationId'))
+    }
+  })
+
+  it('R5,R6: keeps every batch outcome until acknowledgement and retries only the uncertain operation after submission', async () => {
+    const { request, onSuccess, persist, submit } = form(draftOdc())
+    const uncertain = { id: 'q3', name: 'Incierta.pdf' }
+    const current = { ...draftOdc(), status: 'PENDIENTE_ADMIN', quotations: [existing, added, uncertain] }
+    const pdf = (name: string) => new File(['pdf'], name, { type: 'application/pdf' })
+    request.mockResolvedValueOnce(Response.json(added, { status: 201 }))
+      .mockResolvedValueOnce(Response.json({}, { status: 400 }))
+      .mockRejectedValueOnce(new Error('lost response'))
+      .mockResolvedValueOnce(Response.json({}, { status: 409 }))
+      .mockResolvedValueOnce(Response.json(current))
+    select(file, pdf('Inválida.pdf'), pdf(uncertain.name), pdf('Conflicto.pdf'), pdf('Última.pdf'))
+    const summary = within(await screen.findByRole('dialog', { name: /resultado.*cotizaciones/i }))
+    expect(request).toHaveBeenCalledTimes(5)
+    expect(request.mock.calls[4][0]).toBe('/api/odcs/o1')
+    expect(onSuccess).not.toHaveBeenCalledWith(current)
+    expect(summary.getByText(/Oferta.png/).parentElement?.textContent).toMatch(/adjuntada/i)
+    const errors = summary.getAllByRole('alert').map((alert) => alert.textContent)
+    expect(errors).toEqual([
+      expect.stringMatching(/Inválida.pdf.*inválido/i),
+      expect.stringMatching(/Incierta.pdf.*confirmar/i),
+      expect.stringMatching(/Conflicto.pdf.*no admite cambios/i),
+      expect.stringMatching(/Última.pdf.*no procesado.*no admite cambios/i),
+    ])
+    expect(summary.getAllByRole('button', { name: /reintentar/i })).toHaveLength(1)
+    request.mockResolvedValueOnce(Response.json(uncertain, { status: 201 }))
+    fireEvent.click(summary.getByRole('button', { name: /reintentar.*Incierta.pdf/i }))
+    await vi.waitFor(() => expect(summary.getAllByRole('alert')).toHaveLength(3))
+    const bodies = [2, 5].map(i => request.mock.calls[i][1]?.body as FormData)
+    expect(bodies[1].get('operationId')).toBe(bodies[0].get('operationId'))
+    expect(bodies[1].get('file')).toEqual(bodies[0].get('file'))
+    expect(summary.getByText(/Incierta.pdf/).parentElement?.textContent).toMatch(/adjuntada/i)
+    expect(onSuccess).not.toHaveBeenCalledWith(current)
+    fireEvent.click(summary.getByRole('button', { name: /ver orden/i }))
+    await vi.waitFor(() => expect(onSuccess).toHaveBeenCalledWith(current))
+    expect(screen.queryByLabelText(picker)).toBeNull()
+    expect(persist).not.toHaveBeenCalled()
+    expect(submit).not.toHaveBeenCalled()
   })
 })

@@ -1,3 +1,4 @@
+import { QuotationList } from './odc-quotations'
 import { AlertTriangleIcon, CalendarDaysIcon } from 'lucide-react'
 import {
   Card,
@@ -187,6 +188,12 @@ export function OdcDetail({
                 total
               />
             </dl>
+            {odc.id && (
+              <section className="mt-4 space-y-2 border-t pt-4">
+                <h2 className="font-medium">Cotizaciones</h2>
+                <QuotationList id={odc.id} quotations={odc.quotations} />
+              </section>
+            )}
             {odc.hasPaymentEvidence || odc.hasInvoice ? (
               <div className="mt-4 flex flex-wrap gap-3">
                 {odc.hasPaymentEvidence ? (

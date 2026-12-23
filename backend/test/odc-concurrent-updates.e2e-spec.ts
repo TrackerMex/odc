@@ -1,3 +1,4 @@
+import { QuotationOrmEntity } from '../src/modules/odc/infrastructure/entities/quotation.orm-entity';
 import { OdcFileUploadOrmEntity } from '../src/modules/odc/infrastructure/entities/odc-file-upload.orm-entity';
 import type { UploadFileInput } from '../src/modules/files/domain/services/file-storage.service';
 import 'reflect-metadata';
@@ -247,6 +248,7 @@ describe('R1,R2,R4,R5,R6: atomic mutations on two isolated PostgreSQL connection
         url,
         schema,
         entities: [
+          QuotationOrmEntity,
           OdcFileUploadOrmEntity,
           UserOrmEntity,
           PurchaseOrderOrmEntity,

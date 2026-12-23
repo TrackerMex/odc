@@ -108,7 +108,7 @@ export interface FileUploadTicket {
   orderId: string;
   expectedVersion: number;
   publicId: string;
-  field: UploadField;
+  field: UploadField | 'quotation';
   uploadConfirmed: boolean;
 }
 export interface FileRecoveryOptions {

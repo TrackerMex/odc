@@ -81,16 +81,16 @@ export {
   createOdcFilePipe as createInvoiceFilePipe,
 } from './odc-upload.validation';
 
-interface RequestWithSession {
+export interface RequestWithSession {
   user: SessionTokenPayload;
 }
 
-function actorFrom(request: RequestWithSession): OdcActor {
+export function actorFrom(request: RequestWithSession): OdcActor {
   return { userId: request.user.sub, role: request.user.role };
 }
 
 // Domain errors -> HTTP, following the table in docs/conventions.md.
-function rethrowDomainError(error: unknown): never {
+export function rethrowDomainError(error: unknown): never {
   if (
     error instanceof InvalidRoleTransitionError ||
     error instanceof OdcAccessDeniedError
