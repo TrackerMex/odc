@@ -11,11 +11,9 @@ import {
 import { Link } from '@tanstack/react-router'
 
 import { getExecutiveTasks, ODC_MUTATED_EVENT } from '@/lib/api'
-import { NavUser } from '@/components/nav-user'
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
@@ -182,9 +180,6 @@ export function AppSidebar({ pathname = '', user, ...props }: AppSidebarProps) {
           </nav>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="mx-3 border-t px-0 py-4 group-data-[collapsible=icon]:mx-0">
-        <NavUser user={user} />
-      </SidebarFooter>
       <SidebarRail
         aria-label="Alternar navegación"
         title="Alternar navegación"

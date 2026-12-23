@@ -21,21 +21,13 @@ import {
   formatMonth,
   statusLabel,
 } from '@/lib/odc'
-import type {
-  ExecutiveDashboardResponse,
-  ExecutiveDashboardRole,
-} from '@/lib/odc'
+import type { ExecutiveDashboardResponse } from '@/lib/odc'
+import { roleCopy } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { ExecutiveAnalytics } from './executive-analytics'
 import { ExecutiveTaskTable } from './executive-task-table'
 import { executiveSearchParams, isExecutiveMonth } from '@/lib/executive-query'
 import type { ExecutiveQuery } from '@/lib/executive-query'
-
-const roleCopy: Record<ExecutiveDashboardRole, { label: string }> = {
-  DIRECTOR_OPS: { label: 'Operaciones' },
-  ADMINISTRACION: { label: 'Administración' },
-  DIRECTOR_GENERAL: { label: 'Dirección General' },
-}
 
 const detailLinkClass =
   'rounded-sm outline-none hover:underline underline-offset-4 focus-visible:ring-3 focus-visible:ring-ring'

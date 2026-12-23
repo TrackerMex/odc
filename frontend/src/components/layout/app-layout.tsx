@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { ChevronRightIcon, PlusIcon } from 'lucide-react'
 import { AppSidebar } from '@/components/layout/app-sidebar'
 import { NotificationCenter } from '@/components/layout/notification-center'
+import { NavUser } from '@/components/nav-user'
 import { ThemeToggle } from '@/lib/theme'
 import { buttonVariants } from '@/components/ui/button'
 import {
@@ -75,6 +76,7 @@ function AppHeader({
         ) : null}
         <NotificationCenter />
         <ThemeToggle />
+        <NavUser user={user} />
       </div>
     </header>
   )
