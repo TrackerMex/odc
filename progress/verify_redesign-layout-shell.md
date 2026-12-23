@@ -1,9 +1,8 @@
 # Verificación en navegador — redesign-layout-shell (feature 47)
 
 > Acta de R16. Las secciones 1 a 3 las completó el implementer (agente) con un
-> navegador real y la aplicación corriendo. La sección 4 la escribe una persona y
-> está **PENDIENTE**: mientras siga así, R16 no está cumplido y la feature no se
-> puede cerrar.
+> navegador real y la aplicación corriendo. La sección 4 recoge el veredicto humano
+> del 2026-12-23.
 
 ## 1. Entorno
 
@@ -78,7 +77,7 @@ Corregidos durante la implementación:
 1. El título de la barra no se truncaba y a 768 px el botón del sidebar se encimaba
    con «Nueva orden». Corregido en `8892b2b` (R10).
 
-Abiertos, para que la persona que revisa decida:
+Presentados a la persona que revisa (resolución en la sección 4):
 
 2. **Título truncado a 768 px para DIRECTOR_OPS con el sidebar abierto.** «Mis tareas»
    ocupa 71 px y dispone de 50: se lee «Mis t…». En `/`, «Resumen ejecutivo» dispone
@@ -101,12 +100,13 @@ navegador.
 
 ## 4. Veredicto humano
 
-**PENDIENTE.** Lo escribe una persona después de revisar las capturas o la aplicación.
-Ningún agente puede completar esta sección.
+**AFIRMATIVO.** El usuario confirmó las capturas el 2026-12-23 y aceptó los dos
+detalles abiertos:
 
-| Campo | Valor |
-|---|---|
-| Revisó | PENDIENTE |
-| Fecha | PENDIENTE |
-| Veredicto (afirmativo o negativo) | PENDIENTE |
-| Observaciones | PENDIENTE |
+- El título de la barra truncado a 768 px para DIRECTOR_OPS con el sidebar abierto, con
+  el enlace «TrackerMex» visible desde 1024 px (hallazgo 2).
+- El nombre de usuario truncado en la barra, que el menú muestra completo (hallazgo 3).
+
+El veredicto se dio en el chat de Claude Code y lo transcribió el leader. Los filtros
+recortados a 768 px (hallazgo 4) pasan como criterio de aceptación a la feature 49: el
+reviewer comprobó que ya ocurrían antes de esta feature.

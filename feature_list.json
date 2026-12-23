@@ -399,7 +399,7 @@
   {
     "id": 47,
     "name": "redesign-layout-shell",
-    "status": "in_progress",
+    "status": "done",
     "priority": "P2",
     "depends_on": [
       46
@@ -442,7 +442,8 @@
       "Las acciones siguientes, permisos y flujos de estado no cambian; solo su presentación.",
       "Filtros y stepper son accesibles (roles, foco visible, estado actual anunciado).",
       "Tablas con encabezados con scope y scroll horizontal propio en teléfono.",
-      "Pruebas existentes de tareas y detalle siguen verdes."
+      "Pruebas existentes de tareas y detalle siguen verdes.",
+      "A 768 px con el sidebar abierto, todos los filtros de Mis tareas, incluido «Limpiar filtros», quedan visibles y alcanzables con el puntero (defecto previo; origen: progress/verify_redesign-layout-shell.md, hallazgo 4)."
     ]
   }
 ]

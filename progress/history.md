@@ -1130,3 +1130,14 @@ build/tests/init: investigación con escenario real y sincronización del runtim
 - Revisión 1 RECHAZADA: lote cortado por un 409 con cambio de estado, reintento incierto sin identificar tras el envío y orden de commits C4/C5. Revisión 2 RECHAZADA: diálogo sin salida si la orden vuelve a RECHAZADA durante un reintento. Revisión 3 APROBADA; C4/C5 quedan como excepciones históricas documentadas, sin reescribir el historial.
 - Verificación: `init.sh` verde (34 tooling, 964 backend, 720 frontend, build y lint); 77 e2e en PostgreSQL 16 aislado, incluidas la migración 042 y su rollback. Almacenamiento simulado: Cloudinary no se contactó.
 - Despliegue: aplicar `042-odc-quotations.sql` con respaldo y con escrituras y workers detenidos (ver `progress/impl_odc-quotation-attachments-backend.md`). No se migró ninguna base compartida.
+
+
+---
+
+## 2026-12-23 — shell del rediseño 2026 (#47) — completada
+
+- Rama `feat/redesign-layout-shell` desde `main` (`4d562a9`). El usuario aprobó la spec en el chat con las decisiones D1 a D6 según lo recomendado. TDD de R1 a R16: sidebar con contador de tareas, barra superior con «Nueva orden» y usuario, sidebar modal en teléfono y contorno visible en los controles compartidos. Sin cambios en backend, dependencias ni rutas. Detalle en `progress/impl_redesign-layout-shell.md`.
+- Revisión independiente APROBADA sin hallazgos bloqueantes (`progress/review_redesign-layout-shell.md`). `init.sh` verde: 34 pruebas tooling, 964 backend, 1006 frontend, builds y lint. E2e de la feature: 8 de 8 en Chromium.
+- R16: veredicto humano AFIRMATIVO del 2026-12-23, dado en el chat, que acepta el truncado del título a 768 px y el del nombre de usuario.
+- Pendiente fuera de esta feature: `executive-workspace.spec.ts:126` busca una etiqueta de precio anterior al IVA; `dashboard-template` (dg) falló una vez y pasó 4 de 4 al repetir, sin causa aislada. Los filtros recortados de Mis tareas a 768 px pasan a la feature 49.
+- No verificado: otros navegadores, teléfono físico, lector de pantalla y zoom.

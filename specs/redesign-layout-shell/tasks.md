@@ -139,4 +139,4 @@ Prueba: `design-system.guardrails.test.ts`: existe el acta con sus cuatro encabe
 
 - [x] (1) Escribir test que falla para R16
 - [x] (2) Implementación mínima que lo pasa: capturas y acta, con el veredicto pendiente de una persona
-- [ ] (3) Refactor con tests verdes: corregir los hallazgos y repetir las capturas afectadas. Tests en verde; quedan hallazgos abiertos en la sección 3 del acta, a la espera del veredicto humano
+- [x] (3) Refactor con tests verdes: corregir los hallazgos y repetir las capturas afectadas. El humano aceptó los hallazgos 2 y 3 el 2026-12-23; el 4 pasa a la feature 49
