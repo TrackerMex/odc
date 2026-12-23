@@ -1161,3 +1161,12 @@ describe('redesign-layout-shell R3: contraste del ítem activo', () => {
     },
   )
 })
+
+describe('redesign-layout-shell R8: contraste del número de notificaciones', () => {
+  it.each(inBothThemes([['--background', '--destructive']]))(
+    '%s %s sobre %s alcanza 4.5:1',
+    (themeName, text, surface) => {
+      expect(tokenRatio(themeName, text, surface)).toBeGreaterThanOrEqual(4.5)
+    },
+  )
+})

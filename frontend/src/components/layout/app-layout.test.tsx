@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { getExecutiveTasks, logout, ODC_MUTATED_EVENT } from '@/lib/api'
+import {
+  getExecutiveTasks,
+  getNotifications,
+  logout,
+  ODC_MUTATED_EVENT,
+} from '@/lib/api'
 import type * as ApiModule from '@/lib/api'
 import { useSessionStore } from '@/stores/session.store'
 import type * as RouterModule from '@tanstack/react-router'
@@ -560,5 +565,39 @@ describe('redesign-layout-shell R7: usuario con rol en la barra', () => {
     expect(
       classTokens(within(trigger).getByText('Ana Perez').parentElement),
     ).toContain('max-md:sr-only')
+  })
+})
+
+describe('redesign-layout-shell R8: convivencia y teclado', () => {
+  const controls = () =>
+    Array.from(headerElement().querySelectorAll('a, button')).map(
+      (element) => element.getAttribute('aria-label') ?? element.textContent,
+    )
+
+  it('ordena los controles de la barra para tabular', () => {
+    renderAppLayout('/', 'DIRECTOR_OPS')
+    expect(controls()).toEqual([
+      'Alternar navegación',
+      'TrackerMex',
+      'Crear nueva orden',
+      'Notificaciones',
+      expect.stringMatching(/^Cambiar a modo/),
+      expect.stringContaining('Ana Perez'),
+    ])
+    expect(
+      headerElement().querySelector('[tabindex]:not([tabindex="0"])'),
+    ).toBeNull()
+  })
+
+  it('pinta el número de notificaciones con texto legible en ambos temas', async () => {
+    vi.mocked(getNotifications).mockResolvedValueOnce({
+      items: [],
+      unreadCount: 4,
+    })
+    renderAppLayout()
+    const count = classTokens(await screen.findByText('4'))
+    expect(count).toContain('bg-destructive')
+    expect(count).toContain('text-background')
+    expect(count).not.toContain('text-white')
   })
 })
