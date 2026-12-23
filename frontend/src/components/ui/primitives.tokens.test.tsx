@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogTitle } from './dialog'
 import { FieldError } from './field'
 import { Input } from './input'
 import { Select, SelectTrigger, SelectValue } from './select'
+import { SidebarInput } from './sidebar'
 import {
   Table,
   TableBody,
@@ -233,4 +234,42 @@ describe('R12: diálogo con --radius-card, padding 1.25rem y shadow-xl', () => {
     renderDialog()
     expect(screen.getByRole('button', { name: 'Cerrar' })).toBeTruthy()
   })
+})
+
+// Los cuatro controles compartidos de redesign-layout-shell R11-R13.
+const SHARED_CONTROLS = [
+  ['Input', <Input key="control" />, 'input'],
+  ['Textarea', <Textarea key="control" />, 'textarea'],
+  ['SidebarInput', <SidebarInput key="control" />, 'sidebar-input'],
+  [
+    'SelectTrigger',
+    <Select key="control">
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+    </Select>,
+    'select-trigger',
+  ],
+] as const
+
+const controlTokens = (control: React.ReactNode, slot: string) => {
+  const { container } = render(control)
+  return utilityTokens(
+    classesOf(container.querySelector(`[data-slot="${slot}"]`)),
+  )
+}
+
+describe('redesign-layout-shell R11: contorno visible en reposo', () => {
+  it.each(SHARED_CONTROLS)(
+    '%s dibuja el borde --input y no lleva relleno propio',
+    (_name, control, slot) => {
+      const tokens = controlTokens(control, slot)
+      expect(tokens).toContain('border')
+      expect(tokens).toContain('border-input')
+      expect(tokens).not.toContain('border-transparent')
+      expect(tokens.filter((token) => /^(dark:)?bg-/.test(token))).toEqual([
+        'bg-transparent',
+      ])
+    },
+  )
 })

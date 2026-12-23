@@ -1088,3 +1088,38 @@ describe('redesign-theme-tokens R14: acta de verificación en navegador', () => 
     expect(readFileSync(`${repoRoot}${ACTA}`, 'utf8')).toContain(heading)
   })
 })
+
+// Contraste entre dos tokens del tema; lo usan los requisitos del shell.
+const tokenRatio = (
+  themeName: 'light' | 'dark',
+  foreground: string,
+  background: string,
+) =>
+  contrastRatio(
+    oklchToLinearRgb(themes[themeName][foreground]),
+    oklchToLinearRgb(themes[themeName][background]),
+  )
+
+// Superficies sobre las que se apoyan los controles compartidos.
+const CONTROL_SURFACES = ['--card', '--popover', '--background', '--sidebar']
+
+const inBothThemes = (pairs: ReadonlyArray<readonly [string, string]>) =>
+  (['light', 'dark'] as const).flatMap((themeName) =>
+    pairs.map(([fg, bg]) => [themeName, fg, bg] as const),
+  )
+
+describe('redesign-layout-shell R11: contraste del contorno y del placeholder', () => {
+  it.each(
+    inBothThemes(CONTROL_SURFACES.map((surface) => ['--input', surface])),
+  )('%s %s sobre %s alcanza 3:1', (themeName, border, surface) => {
+    expect(tokenRatio(themeName, border, surface)).toBeGreaterThanOrEqual(3)
+  })
+
+  it.each(
+    inBothThemes(
+      CONTROL_SURFACES.map((surface) => ['--muted-foreground', surface]),
+    ),
+  )('%s placeholder %s sobre %s alcanza 4.5:1', (themeName, text, surface) => {
+    expect(tokenRatio(themeName, text, surface)).toBeGreaterThanOrEqual(4.5)
+  })
+})
