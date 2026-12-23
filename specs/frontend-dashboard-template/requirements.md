@@ -42,6 +42,12 @@ Esta propuesta, solo después de aprobarse, reemplaza las cláusulas de composic
 - Series diarias, objetivos, presupuestos, ingresos, beneficios, proyecciones o datos ajenos al contrato actual.
 - Copiar la aplicación completa, el branding, avatares o dependencias de la plantilla.
 
+## Enmiendas posteriores a la aprobación
+
+| Fecha | Requisito | Cambio | Autoriza |
+|---|---|---|---|
+| 2026-12-23 | R1 | [[../redesign-layout-shell/requirements\|redesign-layout-shell]] (feature 47) mueve el usuario y «Cerrar sesión» a la barra superior, cambia el ítem activo del sidebar del relleno oscuro a `--sidebar-accent` y añade «Nueva orden» a la barra para `DIRECTOR_OPS`. El sidebar de 232px, la barra de 64/58px, los permisos por rol y R7 siguen vigentes. | Aprobación de la spec de la feature 47 (D2, D3 y «Enmiendas a specs anteriores») |
+
 ## Aprobación
 
 - [X] Aprobado por humano (fecha: 2026-09-13)
