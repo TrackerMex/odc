@@ -922,3 +922,39 @@ describe('frontend-dashboard-template R8: template provenance', () => {
     expect(notice).toContain('Permission is hereby granted, free of charge')
   })
 })
+
+describe('redesign-layout-shell R15: la documentación describe el shell vigente', () => {
+  const section = (path: string, heading: string) =>
+    readRepo(path)
+      .split(`\n${heading}`)[1]
+      ?.split(/\n##? /)[0] ?? ''
+
+  it.each([
+    ['DESIGN.md', 'sidebar de 16rem'],
+    ['DESIGN.md', 'fondo de entrada al 50%'],
+    ['DESIGN.md', 'sin borde fuerte'],
+    ['DESIGN.md', 'el estado deshabilitado reduce opacidad'],
+    ['design-system/odc/MASTER.md', 'declarados y aún sin uso'],
+    ['design-system/odc/MASTER.md', 'Ningún componente los usa todavía'],
+  ])('%s ya no dice «%s»', (path, phrase) => {
+    expect(readRepo(path).replace(/\s+/g, ' ')).not.toContain(phrase)
+  })
+
+  it('no presenta como «sin uso» un token que el shell ya consume', () => {
+    for (const line of readRepo('DESIGN.md').split('\n'))
+      if (line.includes('sin uso'))
+        expect(line).not.toMatch(/shadow-mark|rounded-container|rounded-tile/)
+  })
+
+  it.each(['DESIGN.md', 'design-system/odc/MASTER.md'])(
+    '%s describe el shell y el contorno de los controles',
+    (path) => {
+      const text = readRepo(path)
+      for (const fact of ['232px', '64px', '58px', '`--sidebar-accent`'])
+        expect(text, fact).toContain(fact)
+      expect(
+        section(path, path === 'DESIGN.md' ? '## Components' : '## 6. '),
+      ).toMatch(/`--input`[^\n]*3:1/)
+    },
+  )
+})
