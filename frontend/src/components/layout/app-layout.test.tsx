@@ -254,3 +254,30 @@ describe('redesign-layout-shell R1: marca y superficie del shell', () => {
     )
   })
 })
+
+const mainNav = () =>
+  screen.getByRole('navigation', { name: 'Navegación principal' })
+
+describe('redesign-layout-shell R2: navegación por rol', () => {
+  const COMMON = [
+    ['Resumen ejecutivo', '/'],
+    ['Mis tareas', '/tasks'],
+  ]
+  const OPERATIONS_ONLY = [
+    ['Nueva orden', '/odcs/new'],
+    ['Resumen mensual', '/monthly-summary'],
+  ]
+
+  it.each([
+    ['DIRECTOR_OPS', [...COMMON, ...OPERATIONS_ONLY]],
+    ['ADMINISTRACION', COMMON],
+    ['DIRECTOR_GENERAL', COMMON],
+  ])('ofrece a %s solo sus destinos', (role, expected) => {
+    renderAppLayout('/', role)
+    expect(
+      within(mainNav())
+        .getAllByRole('link')
+        .map((link) => [link.textContent, link.getAttribute('href')]),
+    ).toEqual(expected)
+  })
+})
