@@ -121,3 +121,103 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     }
   })
 }
+
+test('redesign-layout-shell R3: un solo enlace del sidebar activo por ruta', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const navigation = page.getByRole('navigation', {
+    name: 'Navegación principal',
+  })
+  for (const [route, name] of [
+    ['/', 'Resumen ejecutivo'],
+    ['/tasks', 'Mis tareas'],
+    ['/odcs/new', 'Nueva orden'],
+    ['/monthly-summary', 'Resumen mensual'],
+  ]) {
+    await openRoute(page, route)
+    const current = navigation.locator('[aria-current="page"]')
+    await expect(current).toHaveCount(1)
+    await expect(current).toHaveAccessibleName(name)
+    await expect(current).toHaveCSS('font-weight', '500')
+  }
+  await openRoute(page, `/odcs/${orderId}`)
+  await expect(navigation.locator('[aria-current="page"]')).toHaveCount(0)
+})
+
+test('redesign-layout-shell R8: la barra se recorre y se opera con teclado', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await openRoute(page, '/tasks')
+  const bar = header(page)
+  const notifications = bar.getByRole('button', { name: /notificaciones/i })
+  const user = bar.getByRole('button', { name: /Operaciones$/ })
+  const stops = [
+    toggle(page),
+    bar.getByRole('link', { name: 'TrackerMex' }),
+    bar.getByRole('link', { name: 'Crear nueva orden' }),
+    notifications,
+    bar.getByRole('button', { name: /modo (claro|oscuro)/i }),
+    user,
+  ]
+  await toggle(page).focus()
+  for (const [index, stop] of stops.entries()) {
+    if (index > 0) await page.keyboard.press('Tab')
+    await expect(stop).toBeFocused()
+    // Los botones dibujan el foco con anillo; el enlace de ubicación, con outline.
+    await expect
+      .poll(() =>
+        stop.evaluate((element) => {
+          const { boxShadow, outlineStyle, outlineWidth } =
+            getComputedStyle(element)
+          return (
+            /\b[1-9]\d*px(?:,|$)/.test(boxShadow) ||
+            (outlineStyle !== 'none' && outlineWidth !== '0px')
+          )
+        }),
+      )
+      .toBe(true)
+  }
+
+  const popup = page.getByRole('menu')
+  for (const trigger of [notifications, user]) {
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    await expect(popup).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(popup).toBeHidden()
+    await expect(trigger).toBeFocused()
+  }
+})
+
+test('redesign-layout-shell R9: el sidebar del teléfono es un diálogo que devuelve el foco', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await openRoute(page, '/')
+  const dialog = phoneSidebar(page)
+  await expect(dialog).toBeHidden()
+
+  for (const close of [
+    () => page.keyboard.press('Escape'),
+    () => dialog.getByRole('button', { name: 'Cerrar navegación' }).click(),
+    () => page.mouse.click(365, 400),
+  ]) {
+    await toggle(page).focus()
+    await page.keyboard.press('Enter')
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toHaveAccessibleDescription(
+      'Destinos de ODC disponibles para tu rol.',
+    )
+    await expect(dialog.locator(':focus')).toHaveCount(1)
+    await close()
+    await expect(dialog).toBeHidden()
+    await expect(toggle(page)).toBeFocused()
+  }
+
+  await toggle(page).click()
+  await dialog.getByRole('link', { name: 'Mis tareas' }).click()
+  await expect(page).toHaveURL(/\/tasks\b/)
+  await expect(dialog).toBeHidden()
+})
