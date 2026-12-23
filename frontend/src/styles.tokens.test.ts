@@ -1144,3 +1144,11 @@ describe('redesign-layout-shell R13: contraste del contorno inválido y con foco
     expect(tokenRatio(themeName, border, surface)).toBeGreaterThanOrEqual(3)
   })
 })
+
+describe('redesign-layout-shell R1: superficie del sidebar', () => {
+  it('sidebar-inner usa --sidebar y no --card', () => {
+    const body = ruleBody(".odc-app-shell [data-slot='sidebar-inner']")
+    expect(body).toContain('var(--sidebar)')
+    expect(body).not.toContain('var(--card)')
+  })
+})

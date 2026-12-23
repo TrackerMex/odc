@@ -192,3 +192,65 @@ describe('R5,R12: logout calls the API, clears the session store and navigates t
     })
   })
 })
+
+const classTokens = (element: Element | null | undefined) => {
+  expect(element).toBeTruthy()
+  return element!.className.split(/\s+/)
+}
+
+const sidebarRoot = () =>
+  document.querySelector<HTMLElement>('[data-slot="sidebar"]')!
+
+describe('redesign-layout-shell R1: marca y superficie del shell', () => {
+  it('muestra la marca ODC sobre --sidebar-primary con radio y sombra propios', () => {
+    renderAppLayout()
+    const mark = classTokens(
+      within(sidebarRoot())
+        .getByText('ODC')
+        .closest('[data-slot="sidebar-header"]')!
+        .querySelector('svg')!.parentElement,
+    )
+    expect(mark).toContain('bg-sidebar-primary')
+    expect(mark).toContain('text-sidebar-primary-foreground')
+    expect(mark).toContain('rounded-tile')
+    expect(mark).toContain('shadow-mark')
+  })
+
+  it('apoya las dos piezas sobre --canvas y el trabajo sobre --background', () => {
+    renderAppLayout()
+    expect(classTokens(document.querySelector('.odc-app-shell'))).toContain(
+      'bg-canvas',
+    )
+    const inset = classTokens(
+      document.querySelector('[data-slot="sidebar-inset"]'),
+    )
+    expect(inset).toContain('bg-background')
+    expect(inset).not.toContain('bg-card')
+  })
+
+  it('redondea solo las esquinas exteriores, con una única línea entre las piezas', () => {
+    renderAppLayout()
+    const sidebar = classTokens(
+      document.querySelector('[data-slot="sidebar-container"]'),
+    )
+    expect(sidebar).toContain('[&_[data-slot=sidebar-inner]]:border')
+    expect(sidebar).toContain(
+      '[&_[data-slot=sidebar-inner]]:rounded-l-container',
+    )
+    expect(sidebar).toContain('pr-0')
+
+    const inset = classTokens(
+      document.querySelector('[data-slot="sidebar-inset"]'),
+    )
+    expect(inset).toContain('md:border')
+    expect(inset).toContain('md:border-l-0')
+    expect(inset).toContain('md:rounded-r-container')
+    // El radio y el borde son de escritorio: en teléfono no hay marco.
+    expect(
+      inset.filter((token) => /^(border|rounded|m[trblxy]?)(-|$)/.test(token)),
+    ).toEqual([])
+    expect(classTokens(document.querySelector('header'))).toContain(
+      'md:rounded-tr-container',
+    )
+  })
+})
