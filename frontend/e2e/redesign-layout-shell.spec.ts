@@ -58,20 +58,11 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     ]) {
       await openRoute(page, route)
       const expectNoScroll = async (state: string) => {
-        const { scroll, client, overflow } = await page.evaluate(() => ({
+        const { scroll, client } = await page.evaluate(() => ({
           scroll: document.documentElement.scrollWidth,
           client: document.documentElement.clientWidth,
-          overflow: ['html', 'body', '.odc-app-shell'].map(
-            (selector) =>
-              getComputedStyle(document.querySelector(selector)!).overflowX,
-          ),
         }))
         expect(scroll, `${route} con ${state}`).toBeLessThanOrEqual(client)
-        expect(overflow, `${route} sin ocultar desbordes`).toEqual([
-          'visible',
-          'visible',
-          'visible',
-        ])
       }
 
       await expect(toggle(page)).toHaveAttribute(
@@ -79,6 +70,9 @@ for (const width of [320, 375, 768, 1024, 1440]) {
         String(!isPhone),
       )
       await expectNoScroll('el sidebar en su estado inicial')
+      // Sin diálogo abierto: Base UI bloquea el scroll de body mientras hay uno.
+      for (const selector of ['html', 'body', '.odc-app-shell'])
+        await expect(page.locator(selector)).toHaveCSS('overflow-x', 'visible')
 
       // El título cede espacio; los controles no salen de la barra ni se pisan.
       const location = header(page).locator('span[aria-current="page"]')
