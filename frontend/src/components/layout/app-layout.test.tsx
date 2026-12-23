@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { logout } from '@/lib/api'
+import { getExecutiveTasks, logout, ODC_MUTATED_EVENT } from '@/lib/api'
 import type * as ApiModule from '@/lib/api'
 import { useSessionStore } from '@/stores/session.store'
 import type * as RouterModule from '@tanstack/react-router'
@@ -14,6 +14,7 @@ vi.mock('@/lib/api', async (importOriginal) => {
   return {
     ...actual,
     logout: vi.fn(),
+    getExecutiveTasks: vi.fn(),
     getNotifications: vi.fn().mockResolvedValue({ items: [], unreadCount: 0 }),
     markNotificationsRead: vi.fn().mockResolvedValue({ success: true }),
   }
@@ -34,6 +35,18 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
     ),
     useNavigate: () => navigateMock,
   }
+})
+
+const tasksPage = (total: number) => ({
+  items: [],
+  total,
+  page: 1,
+  pageSize: 10,
+})
+
+// Sin pendientes por defecto: el contador solo aparece donde se prueba.
+beforeEach(() => {
+  vi.mocked(getExecutiveTasks).mockReset().mockResolvedValue(tasksPage(0))
 })
 
 const user = {
@@ -319,5 +332,66 @@ describe('redesign-layout-shell R3: ítem activo', () => {
     expect(active.filter((token) => token.includes('sidebar-primary'))).toEqual(
       [],
     )
+  })
+})
+
+const visibleCount = () =>
+  document.querySelector('[data-slot="sidebar-menu-badge"]')
+
+const tasksDescription = () => {
+  const id = screen
+    .getByRole('link', { name: 'Mis tareas' })
+    .getAttribute('aria-describedby')
+  return id ? document.getElementById(id)?.textContent : null
+}
+
+describe('redesign-layout-shell R4: contador de tareas', () => {
+  it('pide todos los meses y muestra el total sin cambiar el nombre del enlace', async () => {
+    vi.mocked(getExecutiveTasks).mockResolvedValue(tasksPage(7))
+    renderAppLayout()
+
+    await vi.waitFor(() => expect(visibleCount()?.textContent).toBe('7'))
+    expect(getExecutiveTasks).toHaveBeenCalledTimes(1)
+    expect(getExecutiveTasks).toHaveBeenCalledWith(1, { month: 'all' })
+    expect(visibleCount()!.getAttribute('aria-hidden')).toBe('true')
+    expect(visibleCount()!.closest('a')).toBeNull()
+    expect(tasksDescription()).toBe('7 tareas pendientes en todos los meses')
+  })
+
+  it.each([
+    [1, '1', '1 tarea pendiente en todos los meses'],
+    [99, '99', '99 tareas pendientes en todos los meses'],
+    [100, '99+', '100 tareas pendientes en todos los meses'],
+  ])('con %i muestra «%s» y describe «%s»', async (total, visible, text) => {
+    vi.mocked(getExecutiveTasks).mockResolvedValue(tasksPage(total))
+    renderAppLayout()
+    await vi.waitFor(() => expect(visibleCount()?.textContent).toBe(visible))
+    expect(tasksDescription()).toBe(text)
+  })
+
+  it.each([
+    ['recuperar el foco', 'focus'],
+    ['cambiar una orden', ODC_MUTATED_EVENT],
+  ])('se actualiza al %s', async (_name, eventName) => {
+    renderAppLayout()
+    await vi.waitFor(() => expect(getExecutiveTasks).toHaveBeenCalledTimes(1))
+
+    vi.mocked(getExecutiveTasks).mockResolvedValue(tasksPage(3))
+    fireEvent(window, new Event(eventName))
+    await vi.waitFor(() => expect(visibleCount()?.textContent).toBe('3'))
+    expect(getExecutiveTasks).toHaveBeenCalledTimes(2)
+  })
+
+  it('conserva la descripción con el sidebar colapsado', async () => {
+    vi.mocked(getExecutiveTasks).mockResolvedValue(tasksPage(7))
+    renderAppLayout()
+    await vi.waitFor(() => expect(visibleCount()).toBeTruthy())
+    fireEvent.click(
+      within(document.querySelector('header')!).getByRole('button', {
+        name: 'Alternar navegación',
+      }),
+    )
+    expect(sidebarRoot().getAttribute('data-state')).toBe('collapsed')
+    expect(tasksDescription()).toBe('7 tareas pendientes en todos los meses')
   })
 })
