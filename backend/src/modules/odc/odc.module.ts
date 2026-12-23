@@ -1,3 +1,9 @@
+import { RemoveQuotationUseCase } from './application/use-cases/remove-quotation.usecase';
+import { GetQuotationsUseCase } from './application/use-cases/get-quotations.usecase';
+import { QuotationsController } from './infrastructure/controller/quotations.controller';
+import { QuotationOrmEntity } from './infrastructure/entities/quotation.orm-entity';
+import { QuotationTypeOrmRepository } from './infrastructure/repositories/quotation.typeorm.repository';
+import { UploadQuotationUseCase } from './application/use-cases/upload-quotation.usecase';
 import { FileUploadRecoveryWorker } from './infrastructure/file-upload-recovery.worker';
 import { OdcFileUploadOrmEntity } from './infrastructure/entities/odc-file-upload.orm-entity';
 import { Module } from '@nestjs/common';
@@ -30,6 +36,7 @@ import { PurchaseOrderTypeOrmRepository } from './infrastructure/repositories/pu
   imports: [
     TypeOrmModule.forFeature([
       OdcFileUploadOrmEntity,
+      QuotationOrmEntity,
       PurchaseOrderOrmEntity,
       PurchaseOrderLineItemOrmEntity,
       OdcStatusHistoryOrmEntity,
@@ -37,8 +44,12 @@ import { PurchaseOrderTypeOrmRepository } from './infrastructure/repositories/pu
     FilesModule,
     SuppliersModule,
   ],
-  controllers: [OdcController],
+  controllers: [OdcController, QuotationsController],
   providers: [
+    UploadQuotationUseCase,
+    RemoveQuotationUseCase,
+    GetQuotationsUseCase,
+    { provide: 'QuotationRepository', useClass: QuotationTypeOrmRepository },
     FileUploadRecoveryWorker,
     CreateDraftUseCase,
     SubmitOdcUseCase,

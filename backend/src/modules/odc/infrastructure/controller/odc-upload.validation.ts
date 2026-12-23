@@ -72,7 +72,10 @@ const boundedMemoryStorage: StorageEngine = {
   },
 };
 
-export function OdcUploadInterceptor(allowedFields: readonly string[]) {
+export function OdcUploadInterceptor(
+  allowedFields: readonly string[],
+  defParamCharset = 'latin1',
+) {
   const limits = {
     fileSize: MAX_FILE_BYTES,
     files: 1,
@@ -84,10 +87,8 @@ export function OdcUploadInterceptor(allowedFields: readonly string[]) {
     fieldArrayIndexLimit: 0,
     fieldNestingDepth: 0,
   };
-  const BaseInterceptor = FileInterceptor('file', {
-    storage: boundedMemoryStorage,
-    limits,
-  });
+  const options = { defParamCharset, storage: boundedMemoryStorage, limits };
+  const BaseInterceptor = FileInterceptor('file', options);
 
   return mixin(
     class extends BaseInterceptor {

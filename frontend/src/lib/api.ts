@@ -8,6 +8,7 @@ import type {
   ExecutiveDashboardResponse,
   ExecutiveTaskPage,
   Odc,
+  Quotation,
   OdcPage,
   OdcPayload,
   OdcStatus,
@@ -125,6 +126,7 @@ export async function apiFetch<T>(
     window.dispatchEvent(new Event(ODC_MUTATED_EVENT))
   }
 
+  if (response.status === 204) return undefined as T
   return response.json() as Promise<T>
 }
 
@@ -191,6 +193,32 @@ export function getExecutiveTasks(
 
 export function getOdc(id: string): Promise<Odc> {
   return apiFetch<Odc>(`/api/odcs/${encodeURIComponent(id)}`)
+}
+
+function quotationsPath(id: string) {
+  return `/api/odcs/${encodeURIComponent(id)}/quotations`
+}
+
+export function quotationFileUrl(id: string, quotationId: string) {
+  return `${quotationsPath(id)}/${encodeURIComponent(quotationId)}/file`
+}
+
+export function listQuotations(id: string) {
+  return apiFetch<Quotation[]>(quotationsPath(id))
+}
+
+export function uploadQuotation(id: string, file: File, operationId: string) {
+  const body = new FormData()
+  body.set('file', file)
+  body.set('operationId', operationId)
+  return apiFetch<Quotation>(quotationsPath(id), { method: 'POST', body })
+}
+
+export function removeQuotation(id: string, quotationId: string) {
+  return apiFetch<void>(
+    `${quotationsPath(id)}/${encodeURIComponent(quotationId)}`,
+    { method: 'DELETE' },
+  )
 }
 
 export function listSuppliers(): Promise<Supplier[]> {

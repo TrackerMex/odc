@@ -16,6 +16,7 @@ import { ExecutiveDashboardResponse } from '../../application/use-cases/get-exec
 // Lives in infrastructure: a serialization detail, not a domain/application
 // concern (docs/architecture.md dependency rule).
 export interface OdcResponseDto {
+  quotations: { id: string; name: string }[];
   id: string | null;
   odcNumber: string | null;
   status: OdcStatus;
@@ -69,6 +70,7 @@ export function toOdcResponse(order: PurchaseOrder): OdcResponseDto {
   Reflect.deleteProperty(rest, 'version');
   return {
     ...rest,
+    quotations: (order.quotations ?? []).map(({ id, name }) => ({ id, name })),
     hasPaymentEvidence: paymentEvidenceFile !== null,
     hasInvoice: invoiceFile !== null,
   };

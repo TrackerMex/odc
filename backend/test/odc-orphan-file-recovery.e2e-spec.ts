@@ -1,3 +1,5 @@
+import { PurchaseOrderLineItemOrmEntity } from '../src/modules/odc/infrastructure/entities/purchase-order-line-item.orm-entity';
+import { QuotationOrmEntity } from '../src/modules/odc/infrastructure/entities/quotation.orm-entity';
 import { FileUploadRecoveryWorker } from '../src/modules/odc/infrastructure/file-upload-recovery.worker';
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
@@ -37,6 +39,8 @@ beforeAll(async () => {
       synchronize: false,
       extra: { max: 2 },
       entities: [
+        PurchaseOrderLineItemOrmEntity,
+        QuotationOrmEntity,
         UserOrmEntity,
         PurchaseOrderOrmEntity,
         OdcStatusHistoryOrmEntity,
