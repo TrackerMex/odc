@@ -42,7 +42,7 @@ function AppHeader({
         />
         <nav aria-label="Ubicación actual" className="min-w-0 text-sm">
           <ol className="flex min-w-0 items-center gap-3">
-            <li className="hidden items-center gap-3 text-muted-foreground md:flex">
+            <li className="hidden shrink-0 items-center gap-3 text-muted-foreground lg:flex">
               <Link
                 to="/"
                 viewTransition
@@ -53,7 +53,7 @@ function AppHeader({
               <ChevronRightIcon className="size-3.5" aria-hidden="true" />
             </li>
             <li className="min-w-0">
-              <span aria-current="page" className="font-medium">
+              <span aria-current="page" className="block truncate font-medium">
                 {title}
               </span>
             </li>
@@ -67,7 +67,7 @@ function AppHeader({
             viewTransition
             aria-label="Crear nueva orden"
             className={buttonVariants({
-              className: 'max-md:size-11 max-md:px-0 md:mr-2',
+              className: 'max-md:size-11 max-md:px-0 lg:mr-2',
             })}
           >
             <PlusIcon aria-hidden="true" />

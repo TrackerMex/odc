@@ -54,13 +54,13 @@ export function NavUser({
         <Avatar aria-hidden="true">
           <AvatarFallback>{initials(user.fullName)}</AvatarFallback>
         </Avatar>
-        <span className="grid max-w-40 text-left leading-tight max-md:sr-only">
+        <span className="grid max-w-24 text-left leading-tight max-md:sr-only lg:max-w-40">
           <span className="truncate">{user.fullName}</span>{' '}
           <span className="truncate text-xs font-normal text-muted-foreground">
             {roleCopy[user.role as ExecutiveDashboardRole].label}
           </span>
         </span>
-        <ChevronDownIcon className="max-md:hidden" aria-hidden="true" />
+        <ChevronDownIcon className="max-lg:hidden" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" sideOffset={8}>
         <DropdownMenuGroup>
