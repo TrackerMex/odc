@@ -281,3 +281,43 @@ describe('redesign-layout-shell R2: navegación por rol', () => {
     ).toEqual(expected)
   })
 })
+
+describe('redesign-layout-shell R3: ítem activo', () => {
+  it.each([
+    ['/', 'Resumen ejecutivo'],
+    ['/tasks', 'Mis tareas'],
+    ['/odcs/new', 'Nueva orden'],
+    ['/monthly-summary', 'Resumen mensual'],
+  ])('en %s marca solo «%s»', (pathname, title) => {
+    renderAppLayout(pathname)
+    const links = within(mainNav()).getAllByRole('link')
+    expect(
+      links
+        .filter((link) => link.getAttribute('aria-current') === 'page')
+        .map((link) => link.textContent),
+    ).toEqual([title])
+    expect(
+      links
+        .filter((link) => link.hasAttribute('data-active'))
+        .map((link) => link.textContent),
+    ).toEqual([title])
+  })
+
+  it('no marca ninguno en una ruta sin enlace propio', () => {
+    renderAppLayout('/odcs/order-1')
+    expect(mainNav().querySelector('[aria-current]')).toBeNull()
+  })
+
+  it('distingue el activo con fondo --sidebar-accent, su texto y peso 500', () => {
+    renderAppLayout('/tasks')
+    const active = classTokens(
+      within(mainNav()).getByRole('link', { name: 'Mis tareas' }),
+    )
+    expect(active).toContain('data-active:bg-sidebar-accent')
+    expect(active).toContain('data-active:text-sidebar-accent-foreground')
+    expect(active).toContain('data-active:font-medium')
+    expect(active.filter((token) => token.includes('sidebar-primary'))).toEqual(
+      [],
+    )
+  })
+})

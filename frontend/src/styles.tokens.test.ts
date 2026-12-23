@@ -1152,3 +1152,12 @@ describe('redesign-layout-shell R1: superficie del sidebar', () => {
     expect(body).not.toContain('var(--card)')
   })
 })
+
+describe('redesign-layout-shell R3: contraste del ítem activo', () => {
+  it.each(inBothThemes([['--sidebar-accent-foreground', '--sidebar-accent']]))(
+    '%s %s sobre %s alcanza 4.5:1',
+    (themeName, text, surface) => {
+      expect(tokenRatio(themeName, text, surface)).toBeGreaterThanOrEqual(4.5)
+    },
+  )
+})
