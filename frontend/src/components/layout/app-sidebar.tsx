@@ -23,6 +23,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
   SidebarTrigger,
+  useSidebar,
 } from '@/components/ui/sidebar'
 
 type AppSidebarProps = ComponentProps<typeof Sidebar> & {
@@ -75,6 +76,7 @@ function NavigationItem({
   pending = 0,
 }: NavigationItemProps) {
   const pendingId = useId()
+  const { setOpenMobile } = useSidebar()
 
   return (
     <SidebarMenuItem>
@@ -84,6 +86,7 @@ function NavigationItem({
         aria-current={isActive ? 'page' : undefined}
         aria-describedby={pending ? pendingId : undefined}
         tooltip={title}
+        onClick={() => setOpenMobile(false)}
         className="h-11 rounded-md"
       >
         <Icon aria-hidden="true" />
