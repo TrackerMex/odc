@@ -153,7 +153,7 @@ describe('R11: authenticated layout shows fullName/role and a logout control, no
     renderAppLayout()
 
     expect(screen.getByText(user.fullName)).toBeTruthy()
-    expect(screen.getByText(user.role)).toBeTruthy()
+    expect(screen.getByText('Operaciones')).toBeTruthy()
 
     // Opens the nav-user dropdown to reveal the logout control.
     fireEvent.click(screen.getByText(user.fullName))
@@ -518,4 +518,47 @@ describe('redesign-layout-shell R6: acción «Nueva orden»', () => {
       expect(document.querySelector('a[href="/odcs/new"]')).toBeNull()
     },
   )
+})
+
+describe('redesign-layout-shell R7: usuario con rol en la barra', () => {
+  it.each([
+    ['DIRECTOR_OPS', 'Operaciones'],
+    ['ADMINISTRACION', 'Administración'],
+    ['DIRECTOR_GENERAL', 'Dirección General'],
+  ])('muestra iniciales, nombre y rol legible de %s', (role, label) => {
+    renderAppLayout('/', role)
+    const trigger = within(headerElement()).getByRole('button', {
+      name: /Ana Perez/,
+    })
+    expect(within(trigger).getByText('AP')).toBeTruthy()
+    expect(within(trigger).getByText('Ana Perez')).toBeTruthy()
+    expect(within(trigger).getByText(label)).toBeTruthy()
+    expect(screen.queryByText(role)).toBeNull()
+  })
+
+  it('es el único menú de usuario: el sidebar ya no lo muestra', () => {
+    renderAppLayout()
+    expect(screen.getAllByRole('button', { name: /Ana Perez/ })).toHaveLength(1)
+    expect(within(sidebarRoot()).queryByText('Ana Perez')).toBeNull()
+    expect(
+      sidebarRoot().querySelector('[data-slot="sidebar-footer"]'),
+    ).toBeNull()
+  })
+
+  it('conserva correo y «Cerrar sesión» en el menú', () => {
+    renderAppLayout()
+    fireEvent.click(screen.getByRole('button', { name: /Ana Perez/ }))
+    expect(screen.getByText('ana.perez@example.com')).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'Cerrar sesión' })).toBeTruthy()
+  })
+
+  it('en teléfono oculta nombre y rol solo a la vista', () => {
+    renderAppLayout()
+    const trigger = within(headerElement()).getByRole('button', {
+      name: /Ana Perez.*Operaciones/,
+    })
+    expect(
+      classTokens(within(trigger).getByText('Ana Perez').parentElement),
+    ).toContain('max-md:sr-only')
+  })
 })
