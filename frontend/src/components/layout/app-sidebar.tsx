@@ -46,13 +46,21 @@ function usePendingTasks() {
   const [total, setTotal] = useState(0)
 
   useEffect(() => {
+    let latest = 0
     const refresh = async () => {
-      setTotal((await getExecutiveTasks(1, { month: 'all' })).total)
+      const request = ++latest
+      const next = await getExecutiveTasks(1, { month: 'all' }).then(
+        (page) => page.total,
+        () => 0,
+      )
+      // Solo cuenta la última petición; al desmontar no queda ninguna.
+      if (request === latest) setTotal(next)
     }
     void refresh()
     window.addEventListener('focus', refresh)
     window.addEventListener(ODC_MUTATED_EVENT, refresh)
     return () => {
+      latest = -1
       window.removeEventListener('focus', refresh)
       window.removeEventListener(ODC_MUTATED_EVENT, refresh)
     }
