@@ -70,7 +70,7 @@ equivalencia aproximada en oscuro. Fuente normativa:
 | `--sidebar-foreground` / `--sidebar-accent-foreground` | `#141414` | `oklch(0.1913 0 0)` | `#F2F2F0` | `oklch(0.9606 0.0027 106.45)` | Texto del sidebar |
 | `--sidebar-primary` / `--sidebar-ring` | `#141414` | `oklch(0.1913 0 0)` | `#F2F2F0` | `oklch(0.9606 0.0027 106.45)` | Acción y foco del sidebar |
 | `--sidebar-primary-foreground` | `#FFFFFF` | `oklch(1 0 0)` | `#141414` | `oklch(0.1913 0 0)` | Texto sobre sidebar-primary |
-| `--sidebar-accent` | `#E9E9E6` | `oklch(0.9332 0.0040 106.48)` | `#2B2B2A` | `oklch(0.2887 0.0018 106.51)` | Hover del sidebar |
+| `--sidebar-accent` | `#E9E9E6` | `oklch(0.9332 0.0040 106.48)` | `#2B2B2A` | `oklch(0.2887 0.0018 106.51)` | Hover e ítem activo del sidebar |
 | `--sidebar-border` | `#ECECE9` | `oklch(0.9422 0.0040 106.48)` | `#2E2E2D` | `oklch(0.3008 0.0018 106.51)` | Separadores del sidebar |
 
 `--chart-1..5` no cambian: ya eran acromáticos y cumplen la regla monocroma.
@@ -268,6 +268,20 @@ cualquier animación nueva se añade a ese bloque.
 - **Foco:** `ring-[3px] ring-ring/30`, visible siempre. Nunca `outline-none` sin sustituto.
 - Área táctil mínima 44×44px en móvil: usar padding, no altura del control.
 
+### Shell
+
+- Dos piezas sobre `--canvas`: sidebar de 232px (`--sidebar`) y área de trabajo
+  (`--background`), con borde de 1px y esquinas exteriores `rounded-container`. Bajo
+  768px el área de trabajo ocupa toda la pantalla.
+- **Sidebar:** marca sobre `--sidebar-primary` con `rounded-tile` y `shadow-mark`. El
+  ítem activo usa `--sidebar-accent`, peso 500 y `aria-current="page"`. «Mis tareas»
+  lleva el contador de pendientes; sin dato o con cero no muestra número.
+- **Barra superior:** fija y opaca, 64px (58px bajo 768px). Orden: alternar navegación,
+  ubicación, «Nueva orden» (solo Operaciones), notificaciones, tema y usuario con rol.
+  El título de ubicación se recorta antes de mover los controles.
+- **Teléfono:** el sidebar es un diálogo modal cerrado por defecto que se cierra al
+  navegar; controles de 44×44px.
+
 ### Tabla de datos
 
 `stacks/shadcn.csv` (severity High/Medium):
@@ -287,6 +301,10 @@ cualquier animación nueva se añade a ese bloque.
 
 `ux-guidelines.csv`:
 
+- Borde de 1px en `--input`, que mantiene 3:1 en reposo y deshabilitado; con foco pasa a
+  `--ring` y con error a `--destructive`, sin atenuar. Fondo transparente.
+- Deshabilitado: relleno `--muted` y texto `--muted-foreground`, nunca opacidad sobre el
+  control completo.
 - Label visible siempre. Placeholder nunca sustituye al label.
 - Validación en `blur`, no solo en submit.
 - Error junto al campo, con `role="alert"`, no solo un borde rojo ni un resumen arriba.
@@ -402,19 +420,20 @@ de enmiendas de `specs/ui-dark-mode-chroma/requirements.md`).
 
 ---
 
-## 11. Tokens del rediseño 2026 declarados y aún sin uso
+## 11. Tokens del rediseño 2026
 
 La feature 46 (`redesign-theme-tokens`) declara en `frontend/src/styles.css` estos tokens
-para que las features 47–49 los adopten. **Ningún componente los usa todavía.** No
+para que las features 47–49 los adopten. El shell (feature 47, `redesign-layout-shell`) ya
+usa tres de ellos; `shadow-block` sigue sin uso hasta las features 48–49. No
 sustituyen a los de §4, que siguen vigentes sin cambios (decisión D2): el redondeo del
 rediseño para controles, tarjetas y chips se decide en 47–49.
 
-| Token | Utilidad | Valor | Uso previsto |
+| Token | Utilidad | Valor | Uso |
 |---|---|---|---|
-| `--radius-container` | `rounded-container` | `1.5rem` (24px) | Contenedor principal de la app sobre `--canvas` |
-| `--radius-tile` | `rounded-tile` | `0.875rem` (14px) | Tiles internos (KPIs, tiles del bloque inverso) |
-| `shadow-block` (`--shadow-block: var(--elevation-block)`) | `shadow-block` | claro `0 12px 30px rgb(0 0 0 / 0.12)`; oscuro `0 12px 30px rgb(0 0 0 / 0.4)` | Solo bloques inversos |
-| `shadow-mark` (`--shadow-mark: var(--elevation-mark)`) | `shadow-mark` | claro `0 4px 10px rgb(0 0 0 / 0.18)`; oscuro `0 4px 10px rgb(0 0 0 / 0.4)` | Solo la marca / logotipo |
+| `--radius-container` | `rounded-container` | `1.5rem` (24px) | Vigente: contenedor principal de la app sobre `--canvas` |
+| `--radius-tile` | `rounded-tile` | `0.875rem` (14px) | Vigente en la marca; previsto en tiles internos (KPIs, tiles del bloque inverso) |
+| `shadow-block` (`--shadow-block: var(--elevation-block)`) | `shadow-block` | claro `0 12px 30px rgb(0 0 0 / 0.12)`; oscuro `0 12px 30px rgb(0 0 0 / 0.4)` | Previsto: solo bloques inversos |
+| `shadow-mark` (`--shadow-mark: var(--elevation-mark)`) | `shadow-mark` | claro `0 4px 10px rgb(0 0 0 / 0.18)`; oscuro `0 4px 10px rgb(0 0 0 / 0.4)` | Vigente: solo la marca / logotipo |
 
 Estas sombras no contradicen la Gentle Layer Rule de §4: señalan una capa (el bloque
 inverso) o un objeto de marca, nunca un hover. `forced-colors` las descarta, así que una
