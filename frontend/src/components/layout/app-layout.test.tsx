@@ -482,3 +482,40 @@ describe('redesign-layout-shell R5: contador sin dato', () => {
     expect(getExecutiveTasks).toHaveBeenCalledTimes(1)
   })
 })
+
+const headerElement = () => document.querySelector<HTMLElement>('header')!
+
+describe('redesign-layout-shell R6: acción «Nueva orden»', () => {
+  it('ofrece a DIRECTOR_OPS un enlace SPA con nombre propio y texto visible', () => {
+    renderAppLayout('/', 'DIRECTOR_OPS')
+    const action = within(headerElement()).getByRole('link', {
+      name: 'Crear nueva orden',
+    })
+    expect(action.getAttribute('href')).toBe('/odcs/new')
+    expect(action.getAttribute('data-view-transition')).toBe('true')
+    expect(action.textContent).toBe('Nueva orden')
+    expect(classTokens(action)).toContain('bg-primary')
+  })
+
+  it('en teléfono deja solo el icono decorativo en un área de 44 px', () => {
+    renderAppLayout('/', 'DIRECTOR_OPS')
+    const action = within(headerElement()).getByRole('link', {
+      name: 'Crear nueva orden',
+    })
+    expect(classTokens(action)).toContain('max-md:size-11')
+    expect(classTokens(within(action).getByText('Nueva orden'))).toContain(
+      'max-md:sr-only',
+    )
+    expect(action.querySelector('svg')?.getAttribute('aria-hidden')).toBe(
+      'true',
+    )
+  })
+
+  it.each(['ADMINISTRACION', 'DIRECTOR_GENERAL'])(
+    'no la ofrece a %s',
+    (role) => {
+      renderAppLayout('/', role)
+      expect(document.querySelector('a[href="/odcs/new"]')).toBeNull()
+    },
+  )
+})
