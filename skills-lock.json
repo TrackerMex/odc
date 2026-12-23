@@ -6,6 +6,13 @@
       "sourceType": "github",
       "skillPath": "SKILL.md",
       "computedHash": "68658903272e1015f3ec5084c7d0988216a47f42f675ed819a675250fc6a23cd"
+    },
+    "modern-web-guidance": {
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github",
+      "skillPath": "skills/modern-web-guidance/SKILL.md",
+      "commit": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
+      "license": "Apache-2.0"
     }
   }
 }

@@ -139,21 +139,39 @@ describe('R1: Inter Variable cargada y --font-sans declarada', () => {
   })
 })
 
-describe('R2: paleta navy del MASTER §1 en :root', () => {
+describe('R2: paleta del MASTER §1 en :root', () => {
+  // Enmendada por redesign-theme-tokens R1 (2026-11-30): la paleta navy pasa al
+  // monocromo cálido del rediseño 2026. Tinta #141414 en lugar de navy.
   const MASTER = {
-    '--background': 'oklch(0.9842 0.0034 247.86)',
+    '--background': 'oklch(0.9729 0.0013 106.42)',
+    '--foreground': 'oklch(0.1913 0 0)',
     '--card': 'oklch(1 0 0)',
-    '--foreground': 'oklch(0.2077 0.0398 265.75)',
-    '--primary': 'oklch(0.3462 0.0736 256.04)',
-    '--primary-foreground': 'oklch(0.985 0 0)',
-    '--secondary': 'oklch(0.9632 0.0034 247.86)',
-    '--muted-foreground': 'oklch(0.5544 0.0407 257.42)',
-    '--border': 'oklch(0.9268 0.0063 255.48)',
-    '--destructive': 'oklch(0.5771 0.2152 27.33)',
-    '--ring': 'oklch(0.3462 0.0736 256.04)',
-    // Enmienda firmada 2026-08-10: #059669 -> #047857 (emerald-700).
-    '--accent-action': 'oklch(0.5081 0.1049 165.61)',
-    '--accent-action-foreground': 'oklch(0.985 0 0)',
+    '--card-foreground': 'oklch(0.1913 0 0)',
+    '--popover': 'oklch(1 0 0)',
+    '--popover-foreground': 'oklch(0.1913 0 0)',
+    '--primary': 'oklch(0.1913 0 0)',
+    '--primary-foreground': 'oklch(1 0 0)',
+    '--secondary': 'oklch(0.9729 0.0013 106.42)',
+    '--secondary-foreground': 'oklch(0.1913 0 0)',
+    '--muted': 'oklch(0.9729 0.0013 106.42)',
+    '--muted-foreground': 'oklch(0.5272 0.0031 106.50)',
+    '--accent': 'oklch(0.9332 0.0040 106.48)',
+    '--accent-foreground': 'oklch(0.1913 0 0)',
+    // Sigue siendo el verde de "Completada" (decisión D3): #1A6638.
+    '--accent-action': 'oklch(0.4526 0.1042 152.37)',
+    '--accent-action-foreground': 'oklch(1 0 0)',
+    '--destructive': 'oklch(0.4894 0.1760 28.84)',
+    '--border': 'oklch(0.9422 0.0040 106.48)',
+    '--input': 'oklch(0.6325 0.0044 106.53)',
+    '--ring': 'oklch(0.1913 0 0)',
+    '--sidebar': 'oklch(0.9729 0.0013 106.42)',
+    '--sidebar-foreground': 'oklch(0.1913 0 0)',
+    '--sidebar-primary': 'oklch(0.1913 0 0)',
+    '--sidebar-primary-foreground': 'oklch(1 0 0)',
+    '--sidebar-accent': 'oklch(0.9332 0.0040 106.48)',
+    '--sidebar-accent-foreground': 'oklch(0.1913 0 0)',
+    '--sidebar-border': 'oklch(0.9422 0.0040 106.48)',
+    '--sidebar-ring': 'oklch(0.1913 0 0)',
   }
 
   it.each(Object.entries(MASTER))('%s vale %s', (token, value) => {
@@ -206,15 +224,28 @@ describe('R3: dark conserva roles y corrige --sidebar-primary', () => {
 })
 
 describe('R4: 8 pares --status-* / --status-*-surface en light y dark', () => {
+  // Enmendados por redesign-theme-tokens R2 (2026-11-30): pares de chip del
+  // rediseño 2026 (docs/design/redesign-2026.md, "Estados de ODC").
   const LIGHT_FOREGROUNDS = {
-    draft: 'oklch(0.4455 0.0374 257.28)',
-    pending: 'oklch(0.5553 0.1455 49.00)',
-    budget: 'oklch(0.5000 0.1193 242.75)',
-    approved: 'oklch(0.5461 0.2152 262.88)',
-    paid: 'oklch(0.4907 0.2412 292.58)',
-    evidence: 'oklch(0.5198 0.0936 223.13)',
-    done: 'oklch(0.5081 0.1049 165.61)',
-    rejected: 'oklch(0.5771 0.2152 27.33)',
+    draft: 'oklch(0.4084 0.0033 106.54)',
+    pending: 'oklch(0.4611 0.1096 58.64)',
+    budget: 'oklch(0.4259 0.1570 265.42)',
+    approved: 'oklch(0.4315 0.1822 283.64)',
+    paid: 'oklch(0.4300 0.0739 224.58)',
+    evidence: 'oklch(0.4599 0.1354 41.34)',
+    done: 'oklch(0.4526 0.1042 152.37)',
+    rejected: 'oklch(0.4894 0.1760 28.84)',
+  }
+
+  const LIGHT_SURFACES = {
+    draft: 'oklch(0.9516 0.0027 106.45)',
+    pending: 'oklch(0.9610 0.0343 78.68)',
+    budget: 'oklch(0.9435 0.0267 269.67)',
+    approved: 'oklch(0.9410 0.0310 293.78)',
+    paid: 'oklch(0.9490 0.0198 212.54)',
+    evidence: 'oklch(0.9452 0.0288 60.77)',
+    done: 'oklch(0.9472 0.0257 154.47)',
+    rejected: 'oklch(0.9427 0.0256 26.53)',
   }
 
   it('declara las 32 variables de estado', () => {
@@ -237,6 +268,13 @@ describe('R4: 8 pares --status-* / --status-*-surface en light y dark', () => {
     '--status-%s vale %s en tema claro',
     (status, value) => {
       expect(root[`--status-${status}`]).toBe(value)
+    },
+  )
+
+  it.each(Object.entries(LIGHT_SURFACES))(
+    '--status-%s-surface vale %s en tema claro',
+    (status, value) => {
+      expect(root[`--status-${status}-surface`]).toBe(value)
     },
   )
 
@@ -647,5 +685,406 @@ describe('ui-dark-mode-chroma R11: dependencias aprobadas en frontend', () => {
         ...Object.keys(manifest.devDependencies),
       ].sort(),
     ).toEqual(FROZEN_DEPENDENCIES)
+  })
+})
+
+// --- feature 46: redesign-theme-tokens ---
+// Monocromo cálido del rediseño 2026. El modo oscuro no está en los mockups:
+// sus valores viven en styles.css y aquí se afirman por invariantes, porque la
+// R8 de la 24 prohíbe literales oklch que no sean de :root en este archivo.
+
+const NEW_ROLES = [
+  '--canvas',
+  '--inverse',
+  '--inverse-foreground',
+  '--inverse-muted-foreground',
+  '--inverse-tile',
+  '--inverse-border',
+  '--inverse-positive',
+  '--inverse-negative',
+] as const
+
+const lightness = (value: string) => parseOklch(value)[0]
+const hue = (value: string) => parseOklch(value)[2]
+
+describe('redesign-theme-tokens R3: roles nuevos sin segunda fuente de verdad', () => {
+  it.each(NEW_ROLES)('%s se declara a la vez en :root y en .dark', (token) => {
+    expect(root[token]).toBeDefined()
+    expect(dark[token]).toBeDefined()
+  })
+
+  it.each(NEW_ROLES)('@theme inline expone %s como color', (token) => {
+    expect(theme[`--color-${token.slice(2)}`]).toBe(`var(${token})`)
+  })
+
+  it('ningún otro archivo de src/ declara tokens de color del tema', () => {
+    // Cubre CSS (`--primary:`) y objetos de estilo JS (`'--primary':`).
+    const declaration =
+      /(?<![\w-])['"]?--(background|primary|canvas|status-[\w-]+|inverse[\w-]*)['"]?\s*:/
+    const offenders = srcFiles()
+      .filter((file) => !file.endsWith('styles.css'))
+      .filter((file) => declaration.test(readFileSync(file, 'utf8')))
+      .map((file) => file.slice(srcDir.length))
+    expect(offenders).toEqual([])
+  })
+})
+
+describe('redesign-theme-tokens R4: modo oscuro definido por invariantes', () => {
+  const ascending = (chain: ReadonlyArray<string>) =>
+    chain
+      .slice(1)
+      .every(
+        (token, index) =>
+          lightness(dark[token]) > lightness(dark[chain[index]]),
+      )
+
+  it('.dark escalona las superficies por lightness creciente', () => {
+    expect(
+      ascending([
+        '--canvas',
+        '--background',
+        '--card',
+        '--secondary',
+        '--accent',
+        '--border',
+        '--input',
+      ]),
+    ).toBe(true)
+  })
+
+  it('.dark eleva la superficie inversa sobre la tarjeta', () => {
+    expect(
+      ascending(['--card', '--inverse', '--inverse-tile', '--inverse-border']),
+    ).toBe(true)
+  })
+
+  it.each(STATUSES)(
+    '.dark --status-%s va a L 0.82 sobre L 0.29 con el hue de :root',
+    (status) => {
+      const text = dark[`--status-${status}`]
+      const surface = dark[`--status-${status}-surface`]
+      expect(lightness(text)).toBe(0.82)
+      expect(lightness(surface)).toBe(0.29)
+      expect(hue(text)).toBe(hue(root[`--status-${status}`]))
+      expect(hue(surface)).toBe(hue(root[`--status-${status}`]))
+    },
+  )
+
+  it.each(['--primary', '--ring', '--sidebar-primary', '--sidebar-ring'])(
+    '.dark %s es la tinta de .dark --foreground',
+    (token) => {
+      expect(dark[token]).toBe(dark['--foreground'])
+    },
+  )
+})
+
+describe('redesign-theme-tokens R5: contraste de los pares nuevos en ambos temas', () => {
+  // Los 8 pares de estado y los 5 de la 23 ya los cubre el describe "R5" de la
+  // 23 en ambos temas; aquí van solo los pares que añade el rediseño.
+  const TEXT_PAIRS = [
+    ['--muted-foreground', '--background'],
+    ['--muted-foreground', '--muted'],
+    ['--accent-foreground', '--accent'],
+    ['--sidebar-foreground', '--sidebar'],
+    ['--sidebar-accent-foreground', '--sidebar-accent'],
+    ['--destructive', '--card'],
+    ['--destructive', '--background'],
+    ...[
+      '--inverse-foreground',
+      '--inverse-muted-foreground',
+      '--inverse-positive',
+      '--inverse-negative',
+    ].flatMap((text) =>
+      ['--inverse', '--inverse-tile'].map(
+        (surface) => [text, surface] as const,
+      ),
+    ),
+  ] as const
+
+  // WCAG 1.4.11: indicador de foco y límite de controles (decisión D6).
+  const NON_TEXT_PAIRS = [
+    ['--ring', '--background'],
+    ['--ring', '--card'],
+    ...[
+      '--card',
+      '--popover',
+      '--background',
+      '--sidebar',
+      '--secondary',
+      '--muted',
+    ].map((surface) => ['--input', surface] as const),
+  ] as const
+
+  const ratio = (
+    themeName: 'light' | 'dark',
+    foreground: string,
+    background: string,
+  ) => {
+    const tokens = themes[themeName]
+    expect(tokens[foreground]).toBeDefined()
+    expect(tokens[background]).toBeDefined()
+    return contrastRatio(
+      oklchToLinearRgb(tokens[foreground]),
+      oklchToLinearRgb(tokens[background]),
+    )
+  }
+
+  it.each(
+    (['light', 'dark'] as const).flatMap((themeName) =>
+      TEXT_PAIRS.map(([fg, bg]) => [themeName, fg, bg] as const),
+    ),
+  )('%s %s sobre %s alcanza 4.5:1', (themeName, foreground, background) => {
+    expect(ratio(themeName, foreground, background)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each(
+    (['light', 'dark'] as const).flatMap((themeName) =>
+      NON_TEXT_PAIRS.map(([fg, bg]) => [themeName, fg, bg] as const),
+    ),
+  )('%s %s sobre %s alcanza 3:1', (themeName, foreground, background) => {
+    expect(ratio(themeName, foreground, background)).toBeGreaterThanOrEqual(3)
+  })
+})
+
+describe('redesign-theme-tokens R7: regla monocroma s <= 0.02 en neutros', () => {
+  // El color queda reservado a estados y señales (redesign-2026.md,
+  // "Dirección visual"); todo lo demás es gris cálido o acromático.
+  const MONOCHROME_CEILING = 0.02
+  const SIGNAL =
+    /^--(status-|destructive|accent-action|inverse-positive|inverse-negative)/
+
+  it.each(byTheme)(
+    'ningún token neutro de %s supera s = 0.02',
+    (_selector, tokens) => {
+      const offenders = oklchTokens(tokens)
+        .filter(([token]) => !SIGNAL.test(token))
+        .filter(([, value]) => saturation(value) > MONOCHROME_CEILING)
+        .map(([token]) => token)
+      expect(offenders).toEqual([])
+    },
+  )
+})
+
+describe('redesign-theme-tokens R8: color-scheme y contraste reforzado', () => {
+  const plain = (body: string) => body.replace(/\/\*[\s\S]*?\*\//g, '')
+
+  it.each([
+    [':root', 'light'],
+    ['.dark', 'dark'],
+  ] as const)('%s declara color-scheme: %s', (selector, scheme) => {
+    expect(plain(ruleBody(selector))).toMatch(
+      new RegExp(String.raw`(^|;)\s*color-scheme:\s*${scheme}\s*(;|$)`),
+    )
+  })
+
+  const MEDIA = '@media (prefers-contrast: more) {'
+
+  // Lee el bloque por separado: ruleBody() solo ve la primera aparición de
+  // cada selector, que tiene que seguir siendo el bloque principal.
+  function contrastMoreDeclarations(selector: string) {
+    const media = css.indexOf(MEDIA)
+    if (media === -1) throw new Error(`bloque no encontrado: ${MEDIA}`)
+    const start = css.indexOf(`${selector} {`, media)
+    const close = css.indexOf('}', start)
+    const out: Record<string, string> = {}
+    for (const chunk of plain(
+      css.slice(css.indexOf('{', start) + 1, close),
+    ).split(';')) {
+      const match = /^\s*(--[\w-]+)\s*:\s*(.+)$/s.exec(chunk)
+      if (match) out[match[1]] = match[2].trim()
+    }
+    return out
+  }
+
+  it('el bloque prefers-contrast va después de los bloques principales', () => {
+    const media = css.indexOf(MEDIA)
+    expect(media).toBeGreaterThan(css.indexOf(':root {'))
+    expect(media).toBeGreaterThan(css.indexOf('.dark {'))
+  })
+
+  it.each([
+    [':root', root],
+    ['.dark', dark],
+  ] as const)(
+    'bajo prefers-contrast: more, %s lleva los separadores al valor de su --input',
+    (selector, tokens) => {
+      expect(contrastMoreDeclarations(selector)).toEqual({
+        '--border': tokens['--input'],
+        '--sidebar-border': tokens['--input'],
+      })
+    },
+  )
+})
+
+describe('redesign-theme-tokens R9: radios nuevos sin cambiar los existentes', () => {
+  // D2: el redondeo del rediseño para controles, tarjetas y chips se difiere a
+  // las features 47-49; aquí solo se añaden los dos radios que no existían.
+  it.each([
+    ['--radius-container', '1.5rem'],
+    ['--radius-tile', '0.875rem'],
+  ])('@theme inline declara %s: %s', (token, value) => {
+    expect(theme[token]).toBe(value)
+  })
+
+  it.each([
+    ['--radius-sm', 'calc(var(--radius) - 4px)'],
+    ['--radius-md', 'calc(var(--radius) - 2px)'],
+    ['--radius-lg', 'var(--radius)'],
+    ['--radius-xl', 'calc(var(--radius) + 4px)'],
+    ['--radius-card', '0.625rem'],
+    ['--radius-badge', '0.25rem'],
+  ])('@theme inline conserva %s: %s', (token, value) => {
+    expect(theme[token]).toBe(value)
+  })
+})
+
+describe('redesign-theme-tokens R10: sombras como tokens con variante oscura', () => {
+  const bySelector = { ':root': root, '.dark': dark }
+
+  it.each([
+    [':root', '--elevation-block', '0 12px 30px rgb(0 0 0 / 0.12)'],
+    [':root', '--elevation-mark', '0 4px 10px rgb(0 0 0 / 0.18)'],
+    ['.dark', '--elevation-block', '0 12px 30px rgb(0 0 0 / 0.4)'],
+    ['.dark', '--elevation-mark', '0 4px 10px rgb(0 0 0 / 0.4)'],
+  ] as const)('%s declara %s: %s', (selector, token, value) => {
+    expect(bySelector[selector][token]).toBe(value)
+  })
+
+  it.each([
+    ['--shadow-block', 'var(--elevation-block)'],
+    ['--shadow-mark', 'var(--elevation-mark)'],
+  ])('@theme inline declara %s: %s', (token, value) => {
+    expect(theme[token]).toBe(value)
+  })
+})
+
+describe('redesign-theme-tokens R11: escala tipográfica e Inter', () => {
+  const SCALE = {
+    kpi: ['2rem', '1.1', '-0.02em', '600'],
+    display: ['1.75rem', '1.15', '-0.02em', '600'],
+    title: ['1rem', '1.35', '-0.01em', '600'],
+    body: ['0.875rem', '1.5', undefined, undefined],
+    meta: ['0.75rem', '1.4', undefined, undefined],
+    label: ['0.6875rem', '1.3', '0.06em', '500'],
+  } as const
+
+  it.each(Object.entries(SCALE))(
+    '--text-%s declara tamaño, line-height, tracking y peso',
+    (role, [size, lineHeight, letterSpacing, fontWeight]) => {
+      const token = `--text-${role}`
+      expect({
+        size: theme[token],
+        lineHeight: theme[`${token}--line-height`],
+        letterSpacing: theme[`${token}--letter-spacing`],
+        fontWeight: theme[`${token}--font-weight`],
+      }).toEqual({ size, lineHeight, letterSpacing, fontWeight })
+    },
+  )
+
+  it('los tamaños van en rem y el line-height sin unidad', () => {
+    for (const role of Object.keys(SCALE)) {
+      expect(theme[`--text-${role}`]).toMatch(/^[\d.]+rem$/)
+      expect(theme[`--text-${role}--line-height`]).toMatch(/^[\d.]+$/)
+    }
+  })
+
+  it('Inter Variable sigue siendo la primera familia de --font-sans', () => {
+    expect(theme['--font-sans'].split(',')[0].trim()).toBe("'Inter Variable'")
+  })
+
+  // tabular-nums es la utilidad nativa de Tailwind; un alias propio sería una
+  // segunda forma de pedir lo mismo.
+  it('styles.css no declara un alias de cifras tabulares', () => {
+    expect(css).not.toMatch(/tabular|font-variant-numeric/)
+  })
+})
+
+describe('redesign-theme-tokens R12: fuente única documentada y enmiendas registradas', () => {
+  const master = () =>
+    readFileSync(`${repoRoot}design-system/odc/MASTER.md`, 'utf8').toUpperCase()
+
+  // Columna "Claro" de la tabla normativa y tabla de pares de estado.
+  const LIGHT_HEX = [
+    '#E6E6E4',
+    '#F6F6F5',
+    '#141414',
+    '#FFFFFF',
+    '#6B6B69',
+    '#E9E9E6',
+    '#1A6638',
+    '#AE231B',
+    '#ECECE9',
+    '#8A8A87',
+    '#1A1A1A',
+    '#A9A9A6',
+    '#242424',
+    '#333332',
+    '#5BD48A',
+    '#FF8A80',
+  ]
+  const STATUS_HEX = [
+    '#4A4A48',
+    '#EFEFED',
+    '#844600',
+    '#FFF0D9',
+    '#2445A3',
+    '#E5ECFF',
+    '#4A35AE',
+    '#ECE8FF',
+    '#13586E',
+    '#E0F2F6',
+    '#933608',
+    '#FCE9DA',
+    '#1A6638',
+    '#E1F3E6',
+    '#AE231B',
+    '#FDE6E3',
+  ]
+
+  it.each([...new Set([...LIGHT_HEX, ...STATUS_HEX])])(
+    'MASTER.md documenta %s',
+    (hex) => {
+      expect(master()).toContain(hex)
+    },
+  )
+
+  it.each([
+    '--RADIUS-CONTAINER',
+    '--RADIUS-TILE',
+    'SHADOW-BLOCK',
+    'SHADOW-MARK',
+  ])('MASTER.md lista el token del rediseño %s', (token) => {
+    expect(master()).toContain(token)
+  })
+
+  it.each(['ui-design-tokens', 'ui-dark-mode-chroma'])(
+    'la tabla de enmiendas de %s nombra a redesign-theme-tokens',
+    (feature) => {
+      const spec = readFileSync(
+        `${repoRoot}specs/${feature}/requirements.md`,
+        'utf8',
+      )
+      const marker = '## Enmiendas posteriores a la aprobación'
+      expect(spec).toContain(marker)
+      expect(spec.slice(spec.indexOf(marker))).toContain(
+        'redesign-theme-tokens',
+      )
+    },
+  )
+})
+
+describe('redesign-theme-tokens R14: acta de verificación en navegador', () => {
+  // El contenido lo copia en vivo y lo firma un humano; el test solo garantiza
+  // que el acta existe y declara sus cuatro secciones. Sin veredicto humano
+  // afirmativo el reviewer no aprueba el cierre aunque esto esté en verde.
+  const ACTA = 'progress/verify_redesign-theme-tokens.md'
+
+  it.each([
+    '## 1. getComputedStyle en los dos temas',
+    '## 2. Las 8 badges de estado en claro y oscuro',
+    '## 3. Superficie inversa y deltas en claro y oscuro',
+    '## 4. Veredicto humano',
+  ])('el acta declara la sección "%s"', (heading) => {
+    expect(readFileSync(`${repoRoot}${ACTA}`, 'utf8')).toContain(heading)
   })
 })

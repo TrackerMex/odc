@@ -1102,6 +1102,20 @@ build/tests/init: investigación con escenario real y sincronización del runtim
 - La casilla de aprobación en requirements permanece sin marcar: el gate de `AGENTS.md` exige marca humana antes de implementar. No se inició código ni se cambió el estado a in_progress.
 - `init.sh` inicial y de cierre terminaron verdes: builds, 34 pruebas tooling, 954 backend, 707 frontend y lint. Docker Desktop no estaba activo; no se realizaron migraciones ni pruebas PostgreSQL aisladas.
 
+
+---
+
+## 2026-12-18 — tokens del rediseño 2026 (#46) — completada
+
+- Rama `feat/odc-redesign`. Spec aprobada por humano el 2026-11-30; TDD R1–R14 sobre `frontend/src/styles.css` y `styles.tokens.test.ts` (paleta monocroma clara y oscura, pares de estado ≥4.5:1, roles inversos, radios, sombras y tipografía como tokens). Detalle en `progress/impl_redesign-theme-tokens.md`.
+- 2026-12-13: rama al día con `origin/main` (merge `6cc998e`, features 40–44); se retiró el workaround de `pnpm-workspace.yaml`, superado por la feature 41. `init.sh` verde: build, 954 pruebas backend, 878 frontend y lint.
+- R14: acta en navegador real (Chrome 159 vía Playwright) completada el 2026-12-13 (22:36 hora local); veredicto humano AFIRMATIVO de Alexis el 2026-12-18, confirmado directamente ante el reviewer (Codex, panel herdr `review-46`) tras un primer rechazo por no poder verificar la autoría a través del leader. Revisión C2–C6 APROBADA en `progress/review_redesign-theme-tokens.md`; trazabilidad sin filas pendientes.
+- Observación `bg-input/50` (relleno gris pesado de Input/Select/Textarea, contorno ~1.7:1): aceptada en la 46 y registrada como criterio de aceptación de la feature 47.
+- Harness: `init.sh` pasa a ser ejecutable en git (100644 → 100755). Los subagentes se lanzan desde ahora como Codex en paneles de herdr.
+- Siguiente: commits y PR de `feat/odc-redesign`; después la 44 (cotizaciones) en rama propia desde `main`.
+
+---
+
 ## 2026-12-18 — Backend de odc-quotation-attachments (#44)
 
 15:52–16:02, rama `feat/odc-quotation-attachments`. Ciclos TDD de asociación, multipart, permisos, retirada, recuperación, DTO y migración 042. Verificación inicial y final en verde. Pasaron 76 pruebas e2e de ODC en PostgreSQL 16 aislado. Contenedor detenido. Contrato y evidencia en `progress/impl_odc-quotation-attachments-backend.md`. Continúan frontend de R6 y revisión.
