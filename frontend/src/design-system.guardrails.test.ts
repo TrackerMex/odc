@@ -958,3 +958,16 @@ describe('redesign-layout-shell R15: la documentación describe el shell vigente
     },
   )
 })
+
+describe('redesign-layout-shell R16: existe el acta de verificación en navegador', () => {
+  it.each([
+    '## 1. Entorno',
+    '## 2. Matriz de capturas',
+    '## 3. Hallazgos',
+    '## 4. Veredicto humano',
+  ])('progress/verify_redesign-layout-shell.md contiene «%s»', (heading) => {
+    expect(
+      readRepo('progress/verify_redesign-layout-shell.md').split('\n'),
+    ).toContain(heading)
+  })
+})
