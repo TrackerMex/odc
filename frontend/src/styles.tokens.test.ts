@@ -1123,3 +1123,12 @@ describe('redesign-layout-shell R11: contraste del contorno y del placeholder', 
     expect(tokenRatio(themeName, text, surface)).toBeGreaterThanOrEqual(4.5)
   })
 })
+
+describe('redesign-layout-shell R12: contraste del control deshabilitado', () => {
+  it.each(inBothThemes([['--input', '--muted']]))(
+    '%s %s sobre %s alcanza 3:1',
+    (themeName, border, surface) => {
+      expect(tokenRatio(themeName, border, surface)).toBeGreaterThanOrEqual(3)
+    },
+  )
+})

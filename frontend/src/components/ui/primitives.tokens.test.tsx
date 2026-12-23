@@ -273,3 +273,22 @@ describe('redesign-layout-shell R11: contorno visible en reposo', () => {
     },
   )
 })
+
+describe('redesign-layout-shell R12: contorno conservado al deshabilitar', () => {
+  it.each(SHARED_CONTROLS)(
+    '%s conserva el borde y se distingue por relleno, texto y cursor',
+    (_name, control, slot) => {
+      const tokens = controlTokens(control, slot)
+      expect(tokens).toContain('border-input')
+      expect(tokens).toContain('disabled:bg-muted')
+      expect(tokens).toContain('disabled:text-muted-foreground')
+      expect(tokens).toContain('disabled:cursor-not-allowed')
+      expect(
+        tokens.filter((token) =>
+          // pointer-events-none impediría que el cursor llegara a verse.
+          /^disabled:(opacity|border|pointer-events)-/.test(token),
+        ),
+      ).toEqual([])
+    },
+  )
+})
