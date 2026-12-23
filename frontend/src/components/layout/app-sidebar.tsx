@@ -94,36 +94,38 @@ export function AppSidebar({ pathname = '', user, ...props }: AppSidebarProps) {
           <SidebarGroupLabel className="px-2 font-normal">
             Espacio de trabajo
           </SidebarGroupLabel>
-          <SidebarMenu className="gap-1">
-            <NavigationItem
-              icon={LayoutDashboardIcon}
-              href="/"
-              isActive={pathname === '/'}
-              title="Resumen ejecutivo"
-            />
-            <NavigationItem
-              icon={ListTodoIcon}
-              href="/tasks"
-              isActive={pathname === '/tasks'}
-              title="Mis tareas"
-            />
-            {canManageOrders ? (
+          <nav aria-label="Navegación principal">
+            <SidebarMenu className="gap-1">
               <NavigationItem
-                icon={FilePlus2Icon}
-                href="/odcs/new"
-                isActive={pathname === '/odcs/new'}
-                title="Nueva orden"
+                icon={LayoutDashboardIcon}
+                href="/"
+                isActive={pathname === '/'}
+                title="Resumen ejecutivo"
               />
-            ) : null}
-            {canManageOrders ? (
               <NavigationItem
-                icon={BarChart3Icon}
-                href="/monthly-summary"
-                isActive={pathname === '/monthly-summary'}
-                title="Resumen mensual"
+                icon={ListTodoIcon}
+                href="/tasks"
+                isActive={pathname === '/tasks'}
+                title="Mis tareas"
               />
-            ) : null}
-          </SidebarMenu>
+              {canManageOrders ? (
+                <NavigationItem
+                  icon={FilePlus2Icon}
+                  href="/odcs/new"
+                  isActive={pathname === '/odcs/new'}
+                  title="Nueva orden"
+                />
+              ) : null}
+              {canManageOrders ? (
+                <NavigationItem
+                  icon={BarChart3Icon}
+                  href="/monthly-summary"
+                  isActive={pathname === '/monthly-summary'}
+                  title="Resumen mensual"
+                />
+              ) : null}
+            </SidebarMenu>
+          </nav>
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="mx-3 border-t px-0 py-4 group-data-[collapsible=icon]:mx-0">
