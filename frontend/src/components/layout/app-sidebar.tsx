@@ -49,7 +49,7 @@ function NavigationItem({
         isActive={isActive}
         aria-current={isActive ? 'page' : undefined}
         tooltip={title}
-        className="h-11 rounded-md data-active:bg-sidebar-primary data-active:text-sidebar-primary-foreground data-active:hover:bg-sidebar-primary data-active:hover:text-sidebar-primary-foreground"
+        className="h-11 rounded-md"
       >
         <Icon aria-hidden="true" />
         <span>{title}</span>
